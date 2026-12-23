@@ -1,0 +1,17 @@
+Identical equation theorem in Threshold: PlaneWave.energyAt.eq_1
+Identical equation theorem in RadialBall: PlaneWave.level.eq_1
+Identical equation theorem in HighMass: PlaneWave.profile.eq_1
+Identical equation theorem in LogBudget: PlaneWave.radius.eq_1
+Identical equation theorem in ClipSeparation: Upper.K.eq_1
+Identical equation theorem in TranslatedTail: PlaneWave.tailMoment.eq_1
+Identical equation theorem in PackSound: PlaneWave.Packed.frac.eq_1
+Identical equation theorem in PackSound: PlaneWave.Packed.power.eq_1
+Identical equation theorem in PackSound: PlaneWave.Packed.power.eq_2
+Identical equation theorem in PackSound: PlaneWave.Packed.times.eq_1
+Identical equation theorem in PackSound: PlaneWave.Packed.neg.eq_1
+Identical equation theorem in PackSound: PlaneWave.Packed.c.eq_1
+Identical equation theorem in PackedProof: PlaneWave.Packed.fac.eq_2
+Identical equation theorem in PackedProof: PlaneWave.Packed.fac.eq_1
+Identical equation theorem in StripeSlope: PlaneWave.harmonic.eq_1
+Identical equation theorem in WindowAdd: Upper.μ₁.eq_1
+Kernel replay passed for 3694 safe nonpartial declarations in 327 modules.

@@ -1,0 +1,1178 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,xcolor}
+\usepackage[left=29mm,right=29mm,top=28mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{142D47}
+\definecolor{teal}{HTML}{006B68}
+\hypersetup{linkcolor=teal,citecolor=teal,urlcolor=teal,pdfauthor={Zhang Yiming},pdftitle={A dimension-free Neumann counting bound and the limits of quadratic plane-wave traces}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\color{ink}Neumann counting and quadratic plane-wave traces}
+\fancyhead[R]{\footnotesize\color{teal}Research draft}
+\fancyfoot[L]{\footnotesize\color{ink}23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{computation}[theorem]{Certificate}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\N}{\mathcal N}
+\newcommand{\Ctrace}{C_{\mathrm{tr}}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\en}{\mathcal E}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\erfc}{erfc}
+\DeclareMathOperator{\supp}{supp}
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\clubpenalty=6000 \widowpenalty=6000
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{teal}\small\bfseries SPECTRAL THEORY \hfill 23 DECEMBER 2026}\\[3pt]
+{\color{teal}\hrule height 0.8pt}
+\vspace{15pt}
+{\noindent\color{ink}\LARGE\bfseries A dimension-free Neumann counting bound\\[3pt]
+and the limits of quadratic plane-wave traces\par}
+\medskip
+\noindent{\small \textbf{Zhang Yiming} \quad$\cdot$\quad Research draft (revised) \quad$\cdot$\quad Computer-assisted proofs}
+\medskip
+\begin{abstract}
+For a nonempty bounded open set in $\R^d$, $d\ge2$, with compact Neumann form embedding, we obtain a strict lower bound of $0.7234$ times the Weyl term for the Neumann counting function at every positive energy. We use a weighted frequency ball and two constraints on the Fourier transform of an indicator. We also bound the best universal constant obtainable from a single quadratic trace quotient of plane waves. Even when an arbitrary positive frequency measure is chosen after the set and energy are known, this constant lies in $[0.7234,0.7326)$. For the upper estimate we construct open sets from random planar layers, control singular optimizing measures, and pass to a one-dimensional quadratic form. Two implementations check the scalar inequalities by outward enclosures. Lean 4 proves the variational counting inequality and both bounds on the kernel quotient using global polynomial identities and exact integration.
+\end{abstract}
+
+\section{The two constants}
+Let $\Omega\subset\R^d$ be nonempty, bounded and open, with compact embedding
+$H^1(\Omega)\hookrightarrow L^2(\Omega)$. We allow disconnected sets. Write
+$0=\mu_0\le\mu_1\le\cdots$ for the eigenvalues of the Neumann Laplacian, repeated with multiplicities. For $R>0$, put
+\[
+ N_\Omega(R)=\#\{j\ge0:\mu_j<R^2\},\qquad
+ W_\Omega(R)=\frac{\omega_d}{(2\pi)^d}|\Omega|R^d,
+ \qquad \omega_d=|B(0,1)|.
+\]
+The modern Neumann Pólya conjecture asks for $N_\Omega(R)\ge W_\Omega(R)$ \cite[Section 1.1]{ji}. In the zero-based indexing used here, the original planar question in \cite[Vol.~II]{polya54} concerned $\mu_k<4\pi(k+1)/|\Omega|$ \cite[Introduction]{ji}. Pólya proved the stronger planar Neumann bound for regularly tiling polygons \cite{polya}. Our first result applies also at eigenvalues, with the strict threshold as displayed.
+\begin{theorem}\label{th:N}
+For every integer $d\ge2$, every such $\Omega$, and every $R>0$,
+\begin{equation}\label{eq:N}
+ N_\Omega(R)>\frac{3617}{5000} W_\Omega(R).
+\end{equation}
+\end{theorem}
+For $k\ge1$, setting $0.7234 W_\Omega(R)=k$ gives $N_\Omega(R)>k$, hence\\
+$\mu_k<R^2=(2\pi)^2(5000k/(3617\omega_d|\Omega|))^{2/d}$.
+
+Scale to $E=R\Omega$ so that the threshold is one. Abbreviate $W=W_E(1)$ and $N=N_E(1)$. Use
+$\widehat f(\xi)=\int f(x)e^{-ix\cdot\xi}\dd x$, $f=\one_E$.
+For every finite nonnegative Borel measure $\eta$ on $\R^d$ with finite second moment, define $A_\eta$ on $L^2(\eta;\mathbb C)$ by its kernel
+\begin{equation}\label{eq:kernel}
+ A_\eta(p,q)=(1-p\cdot q)\widehat f(p-q)/|E|.
+\end{equation}
+The trial-space estimate below makes the optimization well defined. Set
+\begin{equation}\label{eq:ctr}
+ \B(E)=\sup_{\eta:\Tr A_\eta>0}
+       \frac{(\Tr A_\eta)^2}{\Tr(A_\eta^2)},\qquad
+ \Ctrace=\inf_{d\ge2}\ \inf_{E}\frac{\B(E)}{W_E(1)}.
+\end{equation}
+Here $E$ ranges over the same class as $\Omega$. The measure may depend on the entire input. The point mass at the origin is admissible.
+
+\begin{theorem}\label{th:C}
+The optimal uniform guarantee in \eqref{eq:ctr} satisfies
+\begin{equation}\label{eq:C}
+ \frac{3617}{5000}\ \le\ \Ctrace\ <\ \frac{3663}{5000}.
+\end{equation}
+\end{theorem}
+The upper estimate applies to atomic, singular and nonradial measures. It gives no upper bound on $N/W$. Counting all positive directions, combining distinct trial spaces, or splitting the domain before taking traces can use information lost by \eqref{eq:ctr}.
+
+\subsection{Prior work and scope}
+For upper estimates by plane waves see Kröger \cite{kroger}. Related bounds for sums of eigenvalues appear in \cite{kroger94}. Laptev's first Riesz mean bound \cite[Theorem 3.1 and Corollary 3.3]{laptev} gives the counting factor $2/(d+2)$ since $\sum_k(R^2-\mu_k)_+\le R^2 N_\Omega(R)$.
+
+Safarov \cite[Eq.~(2.7)]{safarov} used superpositions of plane waves on a frequency sphere to compare Dirichlet and Neumann counts. As Ji explains in \cite[Section 2.2]{ji}, placing the sphere strictly inside the frequency ball yields a positive diagonal. Ji \cite[Lemma 2.1]{ji} gives the plane-wave trace inequality for nonzero finite positive measures in the open unit ball, then uses sphere measures and Gaussian translation estimates to reach the sharp coefficient on an initial range of indices for $d\ge6$ \cite[Theorem 1.1]{ji}. The Hexagon preprint submitted by Toru Tanaka \cite[Theorem 1.1 and Corollary 1.2]{tanaka} obtains $1/4$ at all energies with a uniform frequency ball, a midpoint reduction and a dimension-independent bound on a weighted lens integral. Its Lean theorem gives $k+1$ smooth trial functions for every integer $0\le k<W/4$ on finite-measure Borel sets. Its spectral corollary uses a separate min--max step. The end of Section~\ref{sec:high} explains the corresponding variational consequence of our lower estimate.
+
+Our lower bound uses the same trace inequality. The choice of weight changes the relative cost of different frequencies. Two constraints on the distribution of their differences then allow the comparison function to exceed one at some displacements. The first constraint is an instance of the Shepp--Matheron triangle inequality for two-point functions, as reviewed in \cite[Eq.~(13) and Refs.~18--19]{torquato}. The second follows from an integration by parts for a smoothed indicator. Weighted derivative estimates have a long history, including the nonlinear interpolation inequalities in \cite[Proposition 3.1]{kp}. We derive the particular heat-moment estimate below. Our contribution here is the joint comparison and its quantitative verification. The second theorem addresses the converse optimization over all measures in \eqref{eq:ctr}.
+
+\subsection{Structure of the proof}
+Sections~\ref{sec:trace}--\ref{sec:high} construct a measure and prove the lower estimates. Sections~\ref{sec:upper}--\ref{sec:dual} give an obstruction valid even for measures depending on the chosen geometry. Section~\ref{sec:computer} specifies the finite checks, error controls and formal verification boundaries. All terminating decimals in formulas and parameter tables denote exact rationals.
+
+\section{Trace reduction and two constraints on indicators}\label{sec:trace}
+For $v\in L^2(\eta)$ let $Tv(x)=|E|^{-1/2}\int e^{ip\cdot x}v(p)\dd\eta(p)$ on $E$. Its derivatives under the integral are justified by Cauchy--Schwarz and the second moment assumption. The maps $T$ and $\partial_jT$ into $L^2(E)$ have square-integrable kernels. For each such map $S$, Parseval in the input variable and Tonelli give $\sum_i\|Se_i\|^2=\|K_S\|_{L^2}^2$ for an orthonormal basis $(e_i)$ and kernel $K_S$. Thus $S$ is Hilbert--Schmidt and $S^*S$ has this sum as its trace \cite{simon}. It follows that
+\[
+ A_\eta=T^*T-\sum_{j=1}^d(\partial_jT)^*(\partial_jT)
+\]
+is self-adjoint and trace class. On a strictly positive subspace of $A_\eta$ the map $T$ is injective and its image has Rayleigh quotient strictly below one. By the form min--max principle \cite[Theorem XIII.2]{rs} the dimension is at most $N$. If the trace is positive, Cauchy--Schwarz on the positive eigenvalues gives
+\begin{equation}\label{eq:trace}
+ (\Tr A_\eta)^2\le N\Tr(A_\eta^2),\qquad
+ \Tr A_\eta=\int(1-|p|^2)\dd\eta(p).
+\end{equation}
+This is Ji's trace argument \cite[Lemma 2.1]{ji} in our normalization. The change of Fourier sign conjugates the kernel. Ji works inside the frequency ball. The factorization here also permits measures outside it when the second moment is finite and the trace is positive. Subtracting the squared Hilbert--Schmidt norms gives the trace formula. Applying the same identity to $S=A_\eta$ gives $\Tr(A_\eta^2)=\iint |A_\eta(p,q)|^2\dd\eta(p)\dd\eta(q)$. In particular the denominator in \eqref{eq:ctr} is positive whenever the trace is positive.
+
+\paragraph{Finite sampling lemma.}
+We use the sampling and positive-space argument of \cite[Lemma 4.2, Proposition 4.3, Lemma 5.1 and Proposition 5.2]{tanaka}, including the diagonal correction and quadratic minorant. We give the proof for a general frequency law and retain the strict ratio test.
+Let $\eta$ be a probability measure concentrated in the open unit ball. With $A$ as in \eqref{eq:kernel}, put
+\[
+ L=\int A(p,p)\dd\eta(p),\qquad Q=\iint |A(p,q)|^2\dd\eta(p)\dd\eta(q),
+ \qquad D=\int |A(p,p)|^2\dd\eta(p).
+\]
+Here $L>0$ and $|A|\le2$ on the ball. If $k\ge0$ is an integer and $kQ<L^2$, finite sums of plane waves span a space of dimension greater than $k$ on which
+$\mathcal E(v)=\int_E(|v|^2-|\nabla v|^2)$ is positive definite. This statement requires only $0<|E|<\infty$ and measurability.
+
+\begin{proof}
+For any sample $p_1,\ldots,p_n$ in the ball, put $M=(A(p_i,p_j))$. If $M$ has $s>k$ positive eigenvalues, take the corresponding orthonormal eigenvectors as columns of $U$. The smooth family
+\[
+ v_z(x)=\sum_i (Uz)_i e^{ip_i\cdot x},\qquad z\in\mathbb C^s,
+\]
+satisfies $\mathcal E(v_z)=|E|z^*U^*MUz$ by coordinate differentiation and integration. Positivity for $z\ne0$ implies injectivity even modulo equality almost everywhere on $E$.
+
+Otherwise sum $2tx-t^2x^2\le\one_{x>0}$ over the eigenvalues of $M/n$ for each $t\ge0$. Average over independent samples with law $\eta$. In $\Tr M^2$ the $n$ terms with equal indices have expectation $D$ and the other $n(n-1)$ have expectation $Q$, including for atomic laws. Thus
+\[
+ 2tL-t^2\bigl(Q+(D-Q)/n\bigr)\le k .
+\]
+Let $n\to\infty$. Since $L>0$, the resulting bound for all $t$ forces $Q>0$. Taking $t=L/Q$ gives $L^2\le kQ$, a contradiction.
+\end{proof}
+
+\paragraph{From the kernel to a single integral.}
+As in \cite[Section 3]{tanaka}, first pass to the difference variable, now keeping both density factors. Write $\dd\sigma=f\dd x/|E|$ and $\dd P=S_E\dd\xi$, where $S_E=|E||\widehat\sigma|^2/(2\pi)^d$. For a nonnegative bounded density $w$ of positive integral vanishing outside the open unit ball, take $\dd\eta=w\dd p$ and put $m=(2\omega_d)^{-1}\int(1-|p|^2)w(p)\dd p$. Multiplying $w$ by a positive constant rescales $L$ linearly and $Q$ quadratically, so normalization is optional here. Factor $|\widehat\sigma(p-q)|^2$ out of the squared kernel and change variables from $(p,q)$ to $(p,\xi)=(p,p-q)$ with unit absolute Jacobian. Since $L=2\omega_d m$, Tonelli's theorem gives
+\begin{align}
+ W\frac{Q}{L^2}=W\frac{\Tr(A_\eta^2)}{(\Tr A_\eta)^2}&=\int K(\xi)\dd P(\xi),\label{eq:ratio}\\
+ K(\xi)&=\frac{1}{4\omega_d m^2}\int(1-p\cdot(p-\xi))^2 w(p)w(p-\xi)\dd p.\notag
+\end{align}
+
+\begin{lemma}\label{lem:constraints}
+Fix $\lambda,\tau,\delta>0$, $b\in\R$, $0\le\mu\le1$, and write $y=\lambda|\xi|^2$. Put
+\begin{align}
+ H(y)&=(1-\mu)(2-e^{-3\tau y})
+    +\mu(1+16by/9-8b^2y^2/9)e^{-\delta y},\label{eq:H}\\
+ \Phi(y)&=e^{-\tau y}H(y),\qquad J=\int\Phi(y)\dd P(\xi).\notag
+\end{align}
+Then $J\le1$.
+\end{lemma}
+\begin{proof}
+For the Gaussian averaging of overlaps, compare \cite[Section 3.2]{ji}. Put $\rho(v)=|E\cap(E+v)|/|E|$. Plancherel gives $\rho(v)=\int\cos(v\cdot\xi)\dd P$, so $\rho(0)=1$ makes $P$ a probability measure. For $a,b,c\in\{0,1\}$ one has $ab+bc\le b+ac$ by considering the two values of $b$. Apply this to $f$ at $x,x+v,x+2v$ and integrate. Translation invariance gives $2\rho(v)-\rho(2v)\le1$. For $v\sim\mathcal N(0,2\tau\lambda I_d)$ the projection $v\cdot\xi$ has variance $2\tau y$. Averaging the two cosines therefore gives
+\begin{equation}\label{eq:two}
+ \int(2e^{-\tau y}-e^{-4\tau y})\dd P\le1 .
+\end{equation}
+
+For the other term put $g=e^{(\tau+\delta)\lambda\Delta/2}f$ with the usual heat semigroup, $D(t)=t(1-t)$, $\varphi=D'/D$. Then $0<g<1$. With primes denoting differentiation along a fixed vector, we have the pointwise identity
+\begin{equation}\label{eq:heat}
+ (g'')^2-\frac89\frac{(g')^4}{D(g)}
+ =\left(g''-\frac23\varphi(g)(g')^2\right)^2+
+       \left(\frac49\varphi(g)(g')^3\right)' .
+\end{equation}
+Indeed $\varphi'+\varphi^2=-2/D$. We integrate this identity on quadratic arcs to avoid boundary terms at infinity. Given three values $l,u,r\in(0,1)$, set
+\[
+ p(q)=\tfrac12(l+u)+(u-l)q+\tfrac12(r+l-2u)q^2,\quad 0\le q\le1.
+\]
+This is a convex combination of $l,u,r$ with outer weights $(1-q)^2/2,q^2/2$. Write $m=\int_0^1p=(l+4u+r)/6$, $w=p(1)-p(0)=(r-l)/2$ and
+$F(l,u)=\frac49\varphi((l+u)/2)(u-l)^3$. The endpoint slopes are $u-l,r-u$. For $B\ge0$,
+\[
+ \frac{(p')^4}{D(p)}\ge 2B(2wp'-w^2)-B^2\bigl(m^2+(1-2m)p\bigr)
+\]
+by completing the square and taking the tangent to $D$ at $m$. Integrating \eqref{eq:heat} for $p$ and choosing $B=w^2/D(m)$ gives
+\begin{equation}\tag{9a}\label{eq:spline}
+ \frac89\frac{w^4}{D(m)}\le (r+l-2u)^2-F(u,r)+F(l,u).
+\end{equation}
+The formula extends to $[0,1]^3$ by moving each entry $x$ to $(1-\epsilon)x+\epsilon/2$ and taking the limit. Assign value zero to the quotients at constant endpoint data. In fact $|F(l,u)|\le 2|u-l|$ since $(u-l)^2\le4D((l+u)/2)$.
+
+Let $Z\sim\N(0,\lambda I_d)$ and take $(l,u,r)=(g(x-tZ),g(x),g(x+tZ))$ for $t>0$. Put $a=\tau+\delta$, $V=|E|$, $L_j=\int y^j e^{-ay}\dd P(\xi)$, and
+\[
+ S=\tfrac16\bigl(D(l)+4D(u)+D(r)+(l-u)^2+(r-u)^2\bigr)
+   =D(m)+(m-u)^2 .
+\]
+The two integrable fluxes in \eqref{eq:spline} cancel under translation in $x$. For any $c\in\R$ the expression
+\[
+ U_t=\frac{(w/t)^4}{D(m)}-6c(w/t)^2+9c^2 S
+\]
+is nonnegative by completing the square. As $t\downarrow0$, $w/t\to\nabla g(x)\cdot Z$. Differentiability follows by differentiating the Gaussian on the bounded integration set, locally uniformly in $x$. At each $x$ the limiting projection is Gaussian of variance $v=\lambda|\nabla g(x)|^2$. Its fourth moment is $3v^2$. Thus
+\[
+ \E\lim_{t\downarrow0}U_t
+ =3\frac{(v-cD(g))^2}{D(g)}+6c^2D(g)\ge6c^2D(g).
+\]
+
+To evaluate the integrated upper bound, let $M(s)=\int e^{-(a+s)y}\dd P(\xi)$ and $s=t^2/2$. The shifted overlap formula averaged over the two Gaussian convolutions gives
+$\int g(x)g(x+h)\dd x=V\int\cos(\xi\cdot h)e^{-ay}\dd P(\xi)$.
+Averaging also over $h=tZ$ gives $VM(s)$, and over $h=2tZ$ gives $VM(4s)$. Mass preservation gives $\int D(g)=V(1-L_0)$. Hence
+\begin{align*}
+ \E\int (w/t)^2\dd x&=V\frac{M(0)-M(4s)}{4s}\longrightarrow VL_1,\\
+ \E\int (r+l-2u)^2/t^4\dd x
+ &=V\frac{6M(0)-8M(s)+2M(4s)}{4s^2}\longrightarrow 3VL_2,\\
+ \E\int S\dd x&=V(1-L_0)+\tfrac23 V(M(0)-M(s)).
+\end{align*}
+Dominated convergence uses $0\le(1-e^{-sy})/s\le y$ and
+$6-8z+2z^4=2(1-z)^2(z^2+2z+3)$ at $z=e^{-sy}$. Fatou's lemma along $t=1/(n+1)$ and \eqref{eq:spline} now give, after division by $V$,
+\[
+ 6c^2(1-L_0)\le \tfrac{27}{8}L_2-6cL_1+9c^2(1-L_0).
+\]
+The discriminant in $c$ yields $(1-L_0)L_2\ge 8L_1^2/9$. Since $L_2>0$, completing the square in $b$ gives
+$L_0+16b L_1/9-8b^2 L_2/9\le1$. Combine this with \eqref{eq:two} in the proportions of \eqref{eq:H}.
+\end{proof}
+
+\section{The weighted lens and the finite dimensions}\label{sec:lens}
+Set $z=1/d$, $s>0$, $r=(1+2sz)^{-1/2}$, $\lambda=d/(4r^2)$,
+$u=\sqrt y$, and $T_0=5000/3617$. We use
+\[
+ t(p)=\frac d2(1-|p|^2/r^2),\quad
+ w(p)=\one_{\{|p|<r\}} w_0(t(p)),
+\]
+\[
+ M_d=\int_0^{d/2}(s+t)w_0(t)(1-2t/d)^{d/2-1}\dd t.
+\]
+The radial change of variables gives $m=r^{d+2}M_d/d$. The parameters in \eqref{eq:H} are fixed by the following table.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Dimension & $\tau$ & $\mu$ & $b$ & $\delta$\\\midrule
+$2$--$32$ & $0.1125+0.18z$ & $0.198$ & $0.5$ & $0.1115$\\
+$33$--$41$ & $0.109$ & $0.220$ & $0.502$ & $0.116$\\
+$\ge42$ & $0.10715$ & $0.213$ & $0.4857$ & $0.110$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the midpoint substitution compare \cite[proof of Theorem 3.5]{tanaka}, which credits \cite[Lemma 4.4]{oai} for the midpoint idea. Here only the Euclidean parallelogram identity is required. After rotation put $\xi=2ru e_1/\sqrt d$, $p=r(x+ue_1)/\sqrt d$,
+$t_y=(d-y-|x|^2)/2$ and
+$L_y=\{x:|x\pm ue_1|<\sqrt d\}$, using both signs. Then $t(p)=t_y-u x_1$ and $(1-p\cdot(p-\xi))/2=(r^2/d)(s+y+t_y)$. With $\dd\nu_d(x)=\dd x/(\omega_d d^{d/2})$, \eqref{eq:ratio} becomes
+\begin{equation}\label{eq:lens}
+ K_d(y)=\frac{(1+2sz)^{1/(2z)}}{M_d^2}
+ \int_{L_y}(s+y+t_y)^2 w_0(t_y-ux_1)w_0(t_y+ux_1)\dd\nu_d(x).
+\end{equation}
+Our scalar target is
+\begin{equation}\label{eq:target}
+ K_d(y)< T_0 e^{-\tau y}H(y)\qquad(0\le y<\infty).
+\end{equation}
+For $y\ge d$ the lens is empty, so it suffices there to show $H>0$. Here is a single polynomial test for all three rows. Put $x=\delta y$, $k=b/\delta$ and $S_7(x)=\sum_{j=0}^7 x^j/j!$. Since $3\tau\ge14\delta/5$, we have $e^{3\tau y-x}\ge 1+9x/5$. Using $e^x\ge S_7(x)$ we obtain $(1+9x/5)e^xH(y)\ge F(x)$, where
+\[
+ F(x)=(1+9x/5)\left[2(1-\mu)S_7(x)+\mu(1+16kx/9-8k^2x^2/9)\right]-(1-\mu).
+\]
+Take $h=209/100$ in the first row and $h=113/50$ in the others. In each row all nine coefficients of each polynomial
+\[
+ (1+t)^8 F\bigl(ht/(1+t)\bigr),\qquad F(t+h)
+\]
+exceed $1/2000$ by rational expansion. The substitutions $t=x/(h-x)$ for $x<h$ and $t=x-h$ for $x\ge h$ prove positivity on the whole half-line. For the high-dimensional tail we also need a quantitative bound. Since $y^2e^{-\delta y}$ decreases for $y\ge49$, direct enclosure gives
+\begin{equation}\label{eq:tailH}
+ H(y)\ge 1-\mu-\tfrac89\mu b^2\,49^2e^{-49\delta}>0.28.
+\end{equation}
+
+\subsection{A recurrence for integration over the lens}
+For $2\le d\le41$ take $w_0(t)=e^{-ct}$ with the following choices.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Dimension & $s$ & $c$\\\midrule
+$2$--$32$ & $0.276+0.19z$ & $0.782+0.52z$\\
+$33$--$41$ & $0.27515+0.196z$ & $0.7814+0.562z$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Write $p_0=d/2$, $C_d=2\omega_{d-1}/(\sqrt d\,\omega_d)$ and $D=d-y$.
+For $0\le y<d$ define
+\[
+ I_j=\int_{L_y}t_y^j\dd\nu_d,\qquad
+ V_j=C_d\frac{d-1}{d}\int_u^{\sqrt d}
+ [u(a-u)]^j(1-a^2/d)^{(d-3)/2}\dd a .
+\]
+Put $h=\sqrt{y/d}$, $m=d-1$, $\alpha=\arccos h$ and
+$F_n(h)=\int_0^\alpha\sin^n\theta\,\dd\theta$. Write $F=F_{m-1}(0)$. The following recurrences include $d=2$ and extend to the empty lens at $y=d$.
+\begin{align}
+ V_0&=F_{m-1}(h)/F,&
+ V_1&=C_du(1-y/d)^{m/2}-yV_0,\notag\\
+ (m+j)V_{j+1}&=jyD V_{j-1}-y(2j+m)V_j &&(j\ge1),\label{eq:cap}\\
+ (d+2j)I_j&=jD I_{j-1}+DV_j-V_{j+1} &&(j\ge0).\notag
+\end{align}
+Terms with a negative subscript and zero coefficient are omitted. For evaluation, $F_0=\alpha$, $F_1=1-h$ and integration of $(\cos\theta\sin^{n+1}\theta)'$ gives
+\[
+ (n+2)F_{n+2}=(n+1)F_n-h(1-h^2)^{(n+1)/2}.
+\]
+Equivalently, $V_0$ is the regularized incomplete beta function at $1-y/d$ with parameters $m/2,1/2$.
+
+To prove \eqref{eq:cap}, work on the positive half of the lens in coordinates $X=x/\sqrt d$. Put $a=X_1=\cos\theta-h$, $S=\sin\theta$, $A=(D-da^2)/2$ and $B=dha$. The transverse radius is $S$ and $A-dS^2/2=B$. Write
+\[
+ J_j=\int_0^S \rho^{m-1}(A-d\rho^2/2)^j\,\dd\rho,\quad
+ E_j=S^{m-1}B^j,\qquad G_j=dS J_j.
+\]
+Integrating the derivative of $\rho^m(A-d\rho^2/2)^j$ gives
+$(m+2j)J_j=S^mB^j+2jA J_{j-1}$. Thus each $J_j$ is smooth in $\theta$ up to both endpoints. Differentiating gives
+$J_j'=\cos\theta\, E_j+jd\,aS J_{j-1}$. Using $d\,a^2=D-2A$ and $(dhS)^2=yD-2yB-B^2$ yields
+\begin{align*}
+ (d\,aJ_j)'&=DE_j-E_{j+1}+jD G_{j-1}-(d+2j)G_j,\\
+ (dhS^m B^j)'&=(m+j)E_{j+1}+(m+2j)yE_j-jyD E_{j-1}.
+\end{align*}
+The first primitive vanishes at both ends. The second also vanishes there except at $\alpha$ for $j=0$, where its value is $dh(1-h^2)^{m/2}$. By symmetry and radial integration,
+$I_j=2m\omega_m\int_0^\alpha G_j\,\dd\theta/(d\omega_d)$. At $y=j=0$ the two identities give $\int G_0=\int E_0=F$, so $I_0=1$ implies $2m\omega_m/(d\omega_d)=1/F$. Consequently $C_d=\sqrt d/(mF)$ and the substitution $\sqrt d\cos\theta$ for the integration variable in $V_j$ gives $V_j=\int_0^\alpha E_j\,\dd\theta/F$. Integrating both identities now proves \eqref{eq:cap}.
+
+\subsection{One-sided polynomial bounds}
+The measure $(1-t/p_0)^{p_0-1}\dd t$ on $[0,p_0]$ has moments
+$U_j=p_0^j j!/\prod_{i=1}^j(p_0+i)$.
+For odd $n$ and even $m_0$, Taylor's theorem gives
+\begin{align}
+ M_d &\ge \sum_{j=0}^n\frac{(-c)^j}{j!}(sU_j+U_{j+1}),\label{eq:taylor}\\
+ \int_{L_y}(s+y+t_y)^2e^{-2ct_y}\dd\nu_d
+ &\le \sum_{j=0}^{m_0}\frac{(-2c)^j}{j!}
+ \big[(s+y)^2I_j+2(s+y)I_{j+1}+I_{j+2}\big].\notag
+\end{align}
+The two weights in \eqref{eq:lens} multiply to the exponential here. Both arguments of the approximated exponentials are nonpositive. The derivative form of the Taylor remainder gives the signs even where the terms of the series initially grow.
+
+For the second implementation, positivity of the lower sum follows uniformly. In the radial integral $0\le t\le d/2$, so the two parameter rows give $0\le x=ct\le17$. For $n=2d+71$ the odd Taylor polynomial at $-x$ is at least $e^{-x}-x^{n+1}/(n+1)!$ by the even bound. For $k\ge76$,
+\[
+ 17^k/k!\le17^{76}/76!<2^{-34}\le e^{-17},
+\]
+where $e^{1/2}\le2$. Integrating the strictly positive polynomial against the weight $s+t$ gives the claim.
+
+For $y\le v\le y+h$ the inclusion $L_v\subseteq L_y$ follows from
+$|x|^2+v+2\sqrt v|x_1|<d$ on $L_v$. Also $t_v=t_y-(v-y)/2$. Since $s+y+t_y\ge s+y$ on the smaller lens,
+\begin{equation}\label{eq:cover}
+ e^{\tau v}K_d(v)\le
+ e^{\tau y}K_d(y)e^{(c+\tau)h}
+ \left(1+\frac{h}{2(s+y)}\right)^2 .
+\end{equation}
+For an interval $[l,r']$ let $q$ be the smaller endpoint value of $1+16by/9-8b^2y^2/9$. Concavity and monotonicity of the exponential give, for either sign of $q$,
+\[
+ H(v)\ge (1-\mu)(2-e^{-3\tau l})+
+ \mu\min\{qe^{-\delta l},qe^{-\delta r'}\}\qquad(l\le v\le r').
+\]
+The second implementation checks this lower bound on all $41\,678$ intervals of its cover, with exact rational adjacency.
+\begin{computation}\label{cert:finite}
+In dimensions $2$ through $41$ the lower sums for $M_d$ are positive. The right side of \eqref{eq:cover}, evaluated using \eqref{eq:taylor} at each left endpoint, is strictly below a lower bound for $T_0H$ on every accepted interval of a cover of $[0,d]$. The two implementations use respectively $(n,m_0)=(2d+59,2d+40)$ and $(2d+71,2d+54)$.
+\end{computation}
+The checks in Section~\ref{sec:computer} thus give \eqref{eq:target} for the finite range. The argument starting on page~\pageref{sec:middle} gives a global proof for $2\le d\le41$.
+
+\section{A comparison valid for every higher dimension}\label{sec:high}
+For $d\ge42$ put
+\[
+ w_0(t)=(e^{-0.93t}+0.028)(1-e^{-13.25t})
+       =\sum_{i=1}^4 a_i e^{-c_i t}.
+\]
+The pairs $(c_i,a_i)$ are $(0.93,1),(0,0.028),(14.18,-1),(13.25,-0.028)$. The weight vanishes at the boundary of the frequency ball. Use one row below throughout each calculation. At a common endpoint either row works.
+\begin{center}
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+$1000z$ & $s$ & First cover & Second cover\\\midrule
+$[0,5]$   & $0.23304$ &4,571&4,294\\
+$[5,13]$  & $0.23367$ &1,375&1,285\\
+$[13,21]$ & $0.23436$ &1,662&1,569\\
+$[21,24]$ & $0.23493$ &1,883&1,895\\\bottomrule
+\end{tabular}
+\end{center}
+The last two columns count accepted intervals in $u$ for the two implementations. The bands contain $(0,1/42]$ after division by $1000$.
+
+\subsection{Normalization}
+Let $M_\infty=\sum_i a_i(s/(1+c_i)+1/(1+c_i)^2)$. We use
+\begin{equation}\label{eq:mass}
+ M_d\ge(1+0.308z)M_\infty>0 \qquad (0<z\le1/40).
+\end{equation}
+Work on the unit ball. For $T=d(1-r^2)/2$ define
+\[
+ I_j(c)=d\int_0^1 r^{d-1}e^{-cT}T^j\dd r.
+\]
+The radial substitution gives $M_d$ as the corresponding average of $(s+T)w_0(T)$. For $c=0.93,0$ put $a=1+c$ and $v=2cz$. Integrating the derivative of $r^de^{-cT}T^j$ gives
+$aI_0=1+vI_1$ and $(a+2jz)I_j=jI_{j-1}+vI_{j+1}$ for $j\ge1$. Set
+\[
+ B=(a+4z)(a+6z)-3v,\quad D=(a+2z)B-2v(a+6z),\quad H_0=aD-vB.
+\]
+Elimination gives $H_0 I_0=D+v^4 I_4$ and $H_0 I_1=B+av^3 I_4$. For $c=0.93$,
+$H_0=48z^3+73.76z^2+44.6988z+13.87488001$. For $c=0$, $I_0=1$ and $I_1=1/(1+2z)$.
+
+For the subtracted term put $b=c+13.25$, $p=\ell_c=1+b-2z$ and $A=1+p(s+T)$. Direct differentiation gives
+\[
+ (r^{d-2}e^{-bT}A)'=p^2dr^{d-1}e^{-bT}(s+T)
+ +(d-2)r^{d-3}(1-r^2)e^{-bT}A.
+\]
+The last term is nonnegative. The endpoint values are $0$ and $1+ps$. Thus each pair before its multiplier contributes at least
+\[
+ F_c=\frac{sD+B}{H_0}-\frac{sp+1}{p^2}.
+\]
+It remains to verify $F_{0.93}+0.028F_0-(1+0.308z)M_\infty\ge0$.
+This rational calculation has a short reproducible certificate. Multiply by
+$H_0(0.93)(1+2z)\ell_{0.93}^2\ell_0^2$ and cancel a factor $z$. The remaining polynomial $P(z)=\sum_{i=0}^8 p_i z^i$ is affine in $s$. For both $s=0.23304$ and $s=0.23493$, the nine coefficients
+\[
+ b_j=\sum_{i=0}^j p_i\,40^{-i}\binom{8-i}{j-i},\quad 0\le j\le8,
+\]
+are positive. Indeed $P(z)=\sum b_j(40z)^j(1-40z)^{8-j}$. The file \texttt{Mass.lean} supplies the rational coefficients and checks the identities and signs over the reals. This proves \eqref{eq:mass} throughout the stated range of $s$.
+
+\subsection{A density estimate}
+On the half-lens $x_1=v\ge0$ take $t=t_y-uv$ and $q=(u+v)^2+2t$. Then $|x'|^2=d-q$ for the other $d-1$ coordinates. Integration in polar coordinates and reflection give
+\begin{align}
+ K_d(y)&=\frac{(1+2sz)^{1/(2z)}C_d(1-z)}{M_d^2}
+ \int_0^\infty\!\!\int_0^\infty
+ L(u,v,t)(1-zq)_+^{(d-3)/2}\dd t\dd v,\label{eq:polar}\\
+ L(u,v,t)&=(s+u^2+t+uv)^2 w_0(t)w_0(t+2uv).\notag
+\end{align}
+Here $x_+=\max(0,x)$. We will use $C_d\le\sqrt{2/\pi}\,G_d$ for $G_d=1+z/4+z^2/16$. Indeed $C_{d+2}/C_d=\sqrt{d(d+2)}/(d+1)$, and multiplying $d(d+2)G_d^2-(d+1)^2 G_{d+2}^2$ by $256d^3(d+2)^4$ gives
+\[
+64d^6+576d^5+2016d^4+3287d^3+2256d^2+336d+32.
+\]
+For a finite argument, let $J_n=\int_0^{\pi/2}\sin^n t\,\dd t$. Slicing the ball gives $C_d=1/(\sqrt d\,J_d)$. The recurrence $(n+2)J_{n+2}=(n+1)J_n$ gives $(n+1)J_nJ_{n+1}=\pi/2$. Hence $U_n=nJ_n^2G_n^2\ge n\pi/(2(n+1))$ since $J_{n+1}\le J_n$. The polynomial above gives $U_d\ge U_{d+2}$, so $U_d\ge U_{d+2k}\ge (d+2k)\pi/(2(d+2k+1))$ for every $k\ge0$. This proves $U_d\ge\pi/2$ and the claimed bound.
+
+Put $D=q-3$, $G=D^2/4$, $H_2=D^2(2q+3)/12$ and
+$P_z=e^{3/2}(1-3z)^{(1-3z)/(2z)}$. Then
+\begin{equation}\label{eq:density}
+ (1-zq)_+^{(d-3)/2}\le P_z e^{-q/2}\exp(-zG-z^2H_2).
+\end{equation}
+For $q<d$ the derivative of the logarithm of the left side plus
+$q/2+zG+z^2H_2$ is $(3-q)z^3q^2/(2(1-zq))$. The maximum is attained at $3$. For $q\ge d$ the left side is zero.
+
+Set $\alpha_0=0.831$ and $\beta_0=2.12$. For $0\le x<1$, differentiating the difference gives
+$\log(1-x)\le-x-x^2/2-x^3/3-x^4/4$. At $x=3z$ this yields
+$\log P_z\le9z/4+(9/4+27z/8+243z^2/8)z^2\le9z/4+12z^2/5$.
+Using $x-x^2/2\le\log(1+x)\le x-x^2/2+x^3/3$ for $x\ge0$, $\log G_d\le G_d-1$ and $0.053\le s^2$, $s\le1/4$, we get
+\begin{align*}
+ \log\frac{(1+2sz)^{1/(2z)}e^{-s}(1-z)G_dP_z}{(1+0.308z)^2}
+ &\le(1.5-0.616-0.053)z\\
+ &\quad+\left(\frac1{48}+\frac1{16}+\frac{12}5-\frac12+0.308^2\right)z^2\\
+ &\le\alpha_0z+\beta_0z^2.
+\end{align*}
+Since $\log(1-x)\le-x$, the ratio is at most $(1-\alpha_0z-\beta_0 z^2)^{-1}$.
+
+\subsection{An interval test of degree four}
+For $0\le i\le6$ write
+\[
+ W_i(u)=\int_0^\infty\!\!\int_0^\infty
+ L(u,v,t)D^i e^{-v^2/2-uv-t}\dd t\dd v,\qquad
+ B(u)=\frac{e^s\sqrt{2/\pi}}{M_\infty^2}e^{(\tau-1/2)u^2}.
+\]
+For $X=zG+z^2H_2\ge0$ use either $e^{-X}\le1$ or
+$e^{-X}\le1-X+X^2/2$. Both bounds are nonnegative. In the latter case integration gives $\sum_{i=0}^4 C_i' z^i$ with
+{\small\begin{align*}
+ C_0'&=W_0,& C_1'&=-W_2/4, & C_2'&=W_4/32-3W_2/4-W_3/6,\\
+ C_3'&=3W_4/16+W_5/24,& C_4'&=9W_4/32+W_5/8+W_6/72.
+\end{align*}}
+Thus \eqref{eq:mass}--\eqref{eq:density} reduce the claim to
+\begin{equation}\label{eq:quartic}
+ B(u)\min\left\{W_0,\sum_{i=0}^4 C_i'z^i\right\}
+ < T_0H(u^2)(1-\alpha_0z-\beta_0z^2).
+\end{equation}
+For each monomial $v^k t^\ell$ from $(s+u^2+t+uv)^2D^i$, the integral with the remaining weights is
+\begin{equation}\label{eq:moments}
+ \sum_j a_j B_k((1+2c_j)u)
+       \sum_i\frac{a_i\ell!}{(1+c_i+c_j)^{\ell+1}},\qquad
+ B_k(x)=\int_0^\infty v^k e^{-v^2/2-xv}\dd v .
+\end{equation}
+Here $k\le14$, $\ell\le8$. Completing the square gives $B_0(x)=\sqrt{\pi/2}e^{x^2/2}\erfc(x/\sqrt2)$. Integration by parts gives $B_1=1-xB_0$ and $B_k=(k-1)B_{k-2}-xB_{k-1}$ for $k\ge2$. Each $B_k$ decreases. Enclose its values between endpoint evaluations before summing with signs.
+
+For clarity, denote the table in \eqref{eq:moments} by $M_{k,\ell}$. Multiplication by $a+bv+cv^2+et$ replaces each entry by
+\[
+ aM_{k,\ell}+bM_{k+1,\ell}+cM_{k+2,\ell}+eM_{k,\ell+1}.
+\]
+Apply this operation $i$ times with $(u^2-3,2u,1,2)$ and twice with $(s+u^2,u,0,1)$. The entry at $(0,0)$ is $W_i$. All terms are absolutely integrable by polynomial domination against $e^{-v^2/2-t}$.
+
+\begin{computation}\label{cert:high}
+For every band in Section~\ref{sec:high}, \eqref{eq:quartic} holds for $0\le u\le7$. On each interval of $u$ the first bound uses the largest $z$ of the band on the right. If needed the second bound checks all five Bernstein coefficients of the difference, left minus right, on the full band. Section~\ref{sec:computer} gives the arithmetic details.
+\end{computation}
+
+\paragraph{A direct bound for the tail.}
+Suppose $49\le y<d$. Write $x=\sqrt d\,X$ in \eqref{eq:lens} and set $T(X)=d(1-|X|^2)/2$. Then $M_d$ is the average of $(s+T)w_0(T)$ on the unit ball. Here $0.23\le s\le1/4$ and $r^d\ge1/2$ since $(1+2s/d)^d\le e^{2s}\le2$. The shell
+\[
+ 1-1/d\le |X|<1-1/(4d)
+\]
+has relative volume at least $3/4-2/5$ by Bernoulli's inequality and $(1-1/d)^d\le e^{-1}<2/5$. On it $1/8\le T\le1$, so $e^{-0.93T}\ge1/3$ and $1-e^{-13.25T}\ge2/3$. Thus $(s+T)w_0(T)\ge3/40$, giving $M_d\ge1/40$.
+
+The parallelogram identity puts the lens inside $|X|<A=\sqrt{1-y/d}$. Substituting $X=AZ$ gives $t_y=A^2T(Z)$. Since $w_0\le11/10$ on the positive half-line, the integrand in \eqref{eq:lens} is bounded on the lens by $3((1+y)^2+T(Z)^2)$. On the unit ball the mean of $|Z|^k$ is $d/(d+k)$ for $k\ge0$, so the mean of $T^2$ is $2d^2/((d+2)(d+4))\le2$. Using $A^d\le e^{-y/2}$ gives
+\[
+ K_d(y)\le 9600(y+2)^2 e^{-y/2}.
+\]
+After multiplication by $e^{\tau y}$ the bound decreases for $y\ge49$. The first five terms of the exponential series give $e^{6/5}\ge13/4$, hence $e^{(1/2-\tau)49}\ge(13/4)^{16}>10^8$. The resulting bound at $49$ is at most $0.249696<0.28T_0$. This proves \eqref{eq:target} on the tail by \eqref{eq:tailH}.
+
+\begin{proof}[Proof of Theorem~\ref{th:N} and the lower side of Theorem~\ref{th:C}]
+The two certificates, positivity of $H$ for empty lenses, and the tail estimate give \eqref{eq:target}. The difference of the two sides is integrable and strictly positive everywhere, so its integral is positive. Hence \eqref{eq:ratio} and Lemma~\ref{lem:constraints} give
+\[
+ 0<WQ/L^2<T_0 J\le T_0.
+\]
+Indeed $Q>0$ since $L>0$ and the kernel represents a trace-class operator. Normalize $w$ to a probability density and put $k=\lfloor3617W/5000\rfloor$. Then $kQ<L^2$. The sampling lemma gives a positive family of dimension $s>k$, hence $s>3617W/5000$ even when the target is integral. Map its coefficient vectors to the $N$ coordinates along the Neumann eigenfunctions with eigenvalues below one. On the kernel of this coordinate map all remaining eigenvalues are at least one. Hence $\mathcal E(v)=\|v\|_2^2-\|\nabla v\|_2^2\le0$ there by the spectral theorem. Thus the map is injective and $N\ge s$. Rescaling gives Theorem~\ref{th:N}.
+
+For the quotient itself, \eqref{eq:trace} yields
+\[
+ \frac{N}{W}\ge\frac{\B(E)}{W}\ge\frac{L^2}{WQ}>
+ \frac{3617}{5000J}\ge\frac{3617}{5000}.
+\]
+Taking the infimum preserves the weak lower inequality.
+\end{proof}
+
+\paragraph{Measurable sets.}
+For comparison with \cite[Theorem 1.1]{tanaka}, let $E$ be any measurable set of finite positive volume. Apply Lemma~\ref{lem:constraints} to $E\cap B(0,L)$ for large $L$. Its proof needs only bounded support and positive measure. The indicators converge in $L^2$, so Plancherel and Cauchy--Schwarz give $L^1$ convergence of the normalized Fourier densities. Since $\Phi$ is bounded, $J\le1$ passes to the limit. The strict comparison and sampling lemma give a space of smooth functions of dimension greater than $0.7234W$ on which $\mathcal E$ is positive definite. No discrete Neumann spectrum is required. The class in \eqref{eq:ctr} is unchanged.
+
+\section{Open sets that test all frequency measures}\label{sec:upper}
+We now construct a family on which a single quadratic trace quotient must lose a fixed fraction of the phase-space count. A measure may depend on the realization of the entire set. We use two successive limits, first in the size of the construction for each fixed $d$, then in $d$.
+
+\subsection{Normalizing arbitrary measures}
+Removing the part of $\eta$ on $|p|\ge1$ can only increase its positive trace and decrease the squared Hilbert--Schmidt norm. Write $B=B(0,1)$ and $\eta_B=\eta|_B$. Set
+\[
+ a_p=1-|p|^2,\qquad \dd\mu(p)=\frac{a_p\dd\eta_B(p)}{\int a_q\dd\eta_B(q)} .
+\]
+In this part $\mu$ denotes a probability measure. The reciprocal for $\eta_B$ is at most the reciprocal for $\eta$, and equals
+\begin{equation}\label{eq:energy}
+ \en_E(\mu)=W\frac{\Tr(A_{\eta_B}^2)}{(\Tr A_{\eta_B})^2}
+ =\omega_d\iint S_E(p-q)\frac{(1-p\cdot q)^2}{a_pa_q}\dd\mu(p)\dd\mu(q).
+\end{equation}
+No surjectivity of the change of measure is needed. We seek a lower bound valid for every such probability.
+
+Write $s=d a_p/2$, $t=d a_q/2$ and $Y=d|p-q|^2/4$. Fix $c=3/20$. Set $S=\max(s,c)$ and $T=\max(t,c)$. Then
+\begin{equation}\label{eq:cut}
+ \frac{(1-p\cdot q)^2}{a_pa_q}=\frac{(s+t+2Y)^2}{4st}
+ \ \ge\ K_c(p,q):=\frac{(S+T+2Y)^2}{4ST}\ \ge\ 1 .
+\end{equation}
+For example, if $s\le c\le t$, the sign of the difference is the sign of $(c-s)((t+2Y)^2-sc)$. If both are below $c$, use the identity
+\begin{equation}\label{eq:split}
+ \frac{(S+T+2y)^2}{4ST}
+ =(1+y/S)(1+y/T)+\frac{(S-T)^2}{4ST}
+\end{equation}
+first with $s,t$ in place of $S,T$ and then with $S=T=c$. The clipped function $K_c$ extends continuously to $\overline B^2$. At fixed $d$ it is a finite sum of products $\varphi(p)\psi(q)$ of bounded continuous functions, by expanding the numerator in coordinates.
+
+\subsection{A random construction with controlled overlaps}
+Fix the parameters
+\[
+ \alpha=12/25,\qquad y_0=31/20,\qquad
+ y_j=j^2 y_0,\qquad \beta_j=\frac{2\sin^2(\pi j\alpha)}{\pi^2 j^2\alpha}
+ \quad(j\ge1).
+\]
+For each $d$ and positive integer $n$, put $L=n^2$. Partition $(0,L)^d$ up to seams into $n^d$ open cubes of side $n$. Independently in each cube choose
+$h\sim\mathcal N(0,4y_0 I_d/d^2)$ and an independent uniform phase $\theta$ on $[0,2\pi)$. Retain the points $x$ with
+$(h\cdot x+\theta)\bmod 2\pi\in(0,2\pi\alpha)$. Denote the union by $E_n$, leaving out all seams. Each nonempty piece is a bounded open convex polytope. For each $n$ there are finitely many pieces, so the compact embedding follows from Rellich compactness on each Lipschitz piece \cite[Theorem B.6]{lau} and the finite direct sum.
+
+\begin{lemma}\label{lem:cov}
+For fixed $d$ there are deterministic choices with $|E_n|/L^d\to\alpha$ and
+\begin{equation}\label{eq:cov}
+ \norm{R_n-\alpha J_L-J_n H}_\infty\longrightarrow0 ,
+\end{equation}
+where, in this section,
+\[
+ R_n(x)=\frac{|E_n\cap(E_n+x)|}{|E_n|},\quad
+ J_b(x)=\prod_{i=1}^d(1-|x_i|/b)_+,\quad
+ H(x)=\sum_{j\ge1}\beta_j e^{-2y_j|x|^2/d^2}.
+\]
+\end{lemma}
+\begin{proof}
+Normalize the intersection volume first by $L^d$, obtaining $U_n(x)$. For points in different cubes the expected product of the indicators is $\alpha^2$. Within one cube, the $j$th Fourier coefficient of the arc has squared modulus $\sin^2(\pi j\alpha)/(\pi j)^2$ for $j\ne0$. Parseval applied to the two translated indicators shows that averaging over $\theta$ adds
+$\alpha\sum_{j\ge1}\beta_j\cos(jh\cdot x)$, after pairing opposite frequencies. These coefficients are summable and $\sum_{j\ge1}\beta_j=1-\alpha$. Taking the Gaussian expectation and measuring the fraction of pairs belonging to a common cube gives exactly
+$\E U_n=\alpha^2 J_L+\alpha J_n H$.
+
+Changing one cube affects $U_n(x)$ by at most $2n^{-d}$, since either point of a pair can be in that cube. McDiarmid's bounded differences inequality \cite{mc} yields
+\[
+ \Pr\big\{|U_n(x)-\E U_n(x)|>n^{-1/4}\big\}
+ \le 2\exp(-n^{d-1/2}/2).
+\]
+Indeed, conditionally on the preceding cubes, each martingale increment lies in an interval of length at most $2n^{-d}$. A centered variable in an interval of length $b$ has log moment generating function at most $t^2b^2/8$, by bounding the variance under exponential tilting by $b^2/4$ and integrating twice. Iteration and exponential Markov bounds give the displayed estimate. A union bound applies on a mesh of size $n^{-3}$ in $[-L,L]^d$, which has only $O_d(n^{5d})$ points.
+
+With probability tending to one all $|h|\le n$, by the Gaussian tail. In a cube at most $O_d(1+n|h|)$ cutting hyperplanes occur. Each section has area $O_d(n^{d-1})$ by projection onto a coordinate hyperplane. Including cube faces, the total boundary area divided by $L^d$ is $O_d(n)$ on this event, and $O_d(1)$ in expectation. Translating a polytope by $v$ changes its indicator in $L^1$ by at most $|v|$ times its boundary area, by sweeping its faces. This gives Lipschitz bounds on $U_n$ and its expectation and an $O_d(n^{-2})$ error between mesh points. Both functions vanish outside the box. Select a realization on the good events for each sufficiently large $n$. Substituting $x=0$ gives the volume limit and normalization yields \eqref{eq:cov}.
+\end{proof}
+
+\subsection{A uniform estimate for moving measures}
+A uniform bound on the error in \eqref{eq:cov} alone does not control its Fourier transform. The support grows, and the optimizing measures may concentrate. We first prove a local estimate that compensates for this growth.
+
+\begin{lemma}\label{lem:atomic}
+For the sets of Lemma~\ref{lem:cov} and fixed $d$, let $\mu_n$ be arbitrary probability measures on $B$. Suppose $\en_{E_n}(\mu_n)$ stays bounded. Along a weakly convergent subsequence on $\overline B$ the limit has the form $g\dd\nu$, where $\dd\nu=\dd p/\omega_d$ on $B$, $g\ge0$, $\int_B g\dd\nu=1$ and $g\in L^2(\nu)$. If $G_{d,y}$ is the Gaussian probability density of covariance $4yI_d/d^2$, then along this subsequence
+\begin{align}
+ \liminf_n\en_{E_n}(\mu_n)&\ge Q_d(g),\label{eq:limfixed}\\
+ Q_d(g)&=\alpha\norm{g}_{L^2(\nu)}^2
+ +\sum_{j=1}^3\beta_j\int_B\!\!\int_B
+ K_c(p,q)G_{d,y_j}(p-q)g(p)g(q)\dd q\dd\nu(p).\notag
+\end{align}
+\end{lemma}
+\begin{proof}
+Take a weakly convergent subsequence of probabilities on the compact metric space $\overline B$. Write $\sigma_n$ for normalized volume on $E_n$ and $E_c$ for \eqref{eq:energy} with the kernel factor replaced by $K_c$. We prove, for every bounded measurable $\varphi$,
+\begin{equation}\label{eq:local}
+ \int_{[-L,L]^d}|\widehat{\varphi\mu_n}(x)|^2\dd x
+ \le C_d\norm{\varphi}_\infty^2 E_c .
+\end{equation}
+Indeed for independent $X,Y$ of law $\sigma_n$ and any $t$, expanding the square gives
+\[
+ \E|\widehat{\varphi\mu_n}(t+X-Y)|^2
+ \le \norm{\varphi}_\infty^2\iint|\widehat{\sigma_n}(p-q)|^2\dd\mu_n(p)\dd\mu_n(q)
+ \le \norm{\varphi}_\infty^2 E_c/W_{E_n}(1).
+\]
+For $r=2\sqrt d L$, every translate $B(0,2r)+X-Y$ contains $[-L,L]^d$. Integrate the last bound over $|t|<2r$ and use $W_{E_n}(1)\asymp_d L^d$. This argument also applies to atoms. Since $E_c\le\en_{E_n}(\mu_n)$, the right side of \eqref{eq:local} stays bounded.
+
+For $\varphi=1$, weak convergence gives pointwise convergence of the Fourier transforms. Fatou's lemma on the expanding boxes and \eqref{eq:local} put the transform of the limit in $L^2$. Plancherel and uniqueness as distributions give the asserted density, with zero boundary mass.
+
+Lower bound the kernel in \eqref{eq:energy} by using $K_c$ and decompose
+$S_{E_n}=(2\pi)^{-d}\widehat R_n$ using \eqref{eq:cov}. For an error $\epsilon_n$ in \eqref{eq:cov}, each separated summand of $K_c$ contributes, up to fixed constants, at most
+\[
+ \norm{\epsilon_n}_\infty
+ \int_{[-L,L]^d}|\widehat{\varphi\mu_n}(x)|\,|\widehat{\psi\mu_n}(-x)|\dd x=o(1)
+\]
+by \eqref{eq:local}. For the $\alpha J_L$ term the Fourier transform is nonnegative, being a normalized squared modulus. Replace $K_c$ by one there. Fatou applied to $J_L|\widehat{\mu_n}|^2$ gives a lower limit of at least
+$\alpha\omega_d(2\pi)^{-d}\int|\widehat{g\dd\nu}|^2=\alpha\norm{g}_2^2$.
+Finally $J_nH\to H$ in $L^1$ by domination by a multiple of the first Gaussian. Its normalized Fourier transform therefore converges uniformly to $\sum_{j\ge1}\beta_jG_{d,y_j}$. Use weak convergence of product probabilities, continuity of $K_c$, and retain the first three nonnegative terms. This proves \eqref{eq:limfixed}.
+\end{proof}
+
+Let $m_d$ be the infimum of $Q_d$ over the stated densities. It is finite by testing $g=1$, and $m_d\ge\alpha$. For each $n$ choose a measure with quotient divided by $W$ within $1/n$ of the supremum and trim it as in \eqref{eq:energy}. The construction in Theorem~\ref{th:N} gives a uniform positive lower bound on the optimized quotient divided by $W$, so these reciprocal energies stay bounded for large $n$. Applying Lemma~\ref{lem:atomic} on a subsequence realizing the upper limit of the normalized quotients yields
+\begin{equation}\label{eq:opt}
+ \limsup_{n\to\infty}\B(E_n)/W_{E_n}(1)\le 1/m_d .
+\end{equation}
+All constants in the preceding compactness argument were allowed to depend on $d$.
+
+\section{Angular variation and the radial limit}\label{sec:radial}
+Set $M=16$. In each convolution freeze $Y=d|p-q|^2/4$ at $y=y_j$ in $K_c$.
+By \eqref{eq:split}, the increase is at most $(14+98y)(y-Y)_+$ since $1/S,1/T\le7$.
+Put $h=d^{-1/2}$ and $z=(y-Y)/(2yh)$. The logarithm of the ratio
+$G_{d,y/(1+h)}(p-q)/G_{d,y}(p-q)$ is
+$\tfrac d2(\log(1+h)-hY/y)\ge z-\tfrac12$, using $\log(1+h)\ge h-h^2$.
+Thus
+\[
+ (y-Y)_+G_{d,y}(p-q)\le 2yh\,e^{1/2}G_{d,y/(1+h)}(p-q)
+\]
+by $z_+\le e^z$. The last Gaussian has unit mass, so $2g(p)g(q)\le g(p)^2+g(q)^2$
+bounds its quadratic form by $\norm g_2^2$. As $g\ge0$, we may now restrict
+both depths to $s,t\le M$ in the three frozen terms. Calling the resulting
+operator $A_d$, with $\alpha I$ retained on the whole ball, we obtain
+\begin{equation}\label{eq:schur}
+ Q_d(g)\ge\ip{A_dg}{g}-O(d^{-1/2})\norm{g}_2^2 .
+\end{equation}
+
+\subsection{Convergence on radial functions}
+Under normalized Lebesgue measure on the unit ball, the radial coordinate $s=d(1-|p|^2)/2$ has density $\rho_d(s)=(1-2s/d)^{d/2-1}$ on $(0,d/2)$. Extend it by zero. Conjugate radial functions to $L^2(\dd s)$ by multiplication by $\sqrt{\rho_d}$.
+
+\begin{lemma}\label{lem:rad}
+For fixed $y>0$, convolution by $G_{d,y}$ restricted on both sides to $s\le M$ converges on the conjugated radial space in operator norm to the integral kernel on $[0,M]^2$
+\begin{equation}\label{eq:gauss}
+ G_y(s,t)=\frac{1}{\sqrt{8\pi y}}
+          \exp\left(-\frac y2-\frac{(s-t)^2}{8y}\right).
+\end{equation}
+The conclusion also holds after multiplication of the kernels by either summand on the right of \eqref{eq:split}, with $y$ fixed.
+\end{lemma}
+\begin{proof}
+Take $d>2M$ and write $r_s=\sqrt{1-2s/d}$, $k=(d-3)/2$,
+$L=d^2r_sr_t/(4y)$ and $a=1/(2L)$. For ordinary surface area $\sigma$,
+polar integration followed by $u=L(1-\cos\theta)$ gives
+\[
+ \left(\frac{L}{2\pi}\right)^{k+1}
+ \int_{\mathbb S^{d-1}}e^{-L(1-v_1)}\dd\sigma(v)
+ =\frac{\int_0^\infty(1-au)_+^k u^k e^{-u}\dd u}{\Gamma(k+1)}
+ =:\Phi_k(a).
+\]
+Indeed the angular element is $2\pi^{k+1}\sin^{2k+1}\theta\,\dd\theta/\Gamma(k+1)$.
+The two depth Jacobians contribute $(r_sr_t)^{(d-2)/2}/d$ after conjugation.
+Using $d(r_s-r_t)=2(t-s)/(r_s+r_t)$ gives the exact kernel
+\[
+ \frac{\Phi_k(a)}{\sqrt{8\pi y r_sr_t}}\,
+ \exp\left(-\frac{1}{8y}\left(\frac{2(t-s)}{r_s+r_t}\right)^2\right).
+\]
+For large $d$, $b=1-a(k+1)>0$ uniformly. Integrating the tangent to
+$x_+^k$ at $b$ gives $\Phi_k(a)\ge b^k$ since the gamma variable has mean $k+1$.
+The bound $(1-au)_+\le e^{-au}$ gives $\Phi_k(a)\le(1+ak)^{-(k+1)}$.
+Thus $1-1/x\le\log x\le x-1$ yields
+\[
+ e^{-ak(k+1)/b}\le\Phi_k(a)\le e^{-ak(k+1)/(1+ak)}.
+\]
+Both bounds tend uniformly to $e^{-y/2}$ since $r_s,r_t\to1$ uniformly.
+This proves uniform kernel convergence to \eqref{eq:gauss}, also after multiplication
+by a fixed continuous weight. The operator norm error is at most $M$ times the
+supremum of the absolute kernel error.
+\end{proof}
+
+\subsection{Why averaging over rotations is legitimate}
+The first term of \eqref{eq:split} times the Gaussian defines a positive semidefinite operator on the full ball. It is Gaussian convolution between equal real multiplication operators, including the cutoff. The Gaussian has nonnegative Fourier transform. For the second term we use a norm bound. For fixed radii its angular kernel is nonnegative with both row and column integrals equal to the same angular average, using probability surface measure. Schur's test \cite{schur} on the spheres bounds the absolute bilinear form by this average times the two angular $L^2$ norms. Integrating in the radii bounds the full operator norm by the norm of the radial restriction. This step uses positivity of the kernel values only.
+
+In the limit the squared Hilbert--Schmidt norm of that radial restriction is bounded by
+\begin{equation}\label{eq:hs}
+ \int_{[0,M]^2}G_y(s,t)^2\frac{(S-T)^4}{16 S^2T^2}\dd s\dd t
+ \le \frac{\sqrt y\,e^{-y}}{16\sqrt\pi\,c}
+ \le \frac{\sqrt y\,e^{-y}}{8\sqrt\pi\,c}.
+\end{equation}
+Indeed for $s=t+v$, $v\ge0$, $|S-T|\le v$ and $S\ge v$, so the fraction is at most $v^2/(16T^2)$. Extend both integrals to the positive half-line, use $\int_0^\infty T^{-2}\dd t=2/c$ and
+$\int_0^\infty v^2e^{-v^2/(4y)}\dd v=2\sqrt\pi\, y^{3/2}$, and double for the other triangle. We use the weaker bound to match the numerical certificate.
+The directed calculation in Section~\ref{sec:computer} gives
+\begin{equation}\label{eq:coer}
+ \alpha-\sum_{j=1}^3\beta_j
+ \left(\frac{\sqrt{y_j}\,e^{-y_j}}{8\sqrt\pi\,c}\right)^{1/2}
+ >0.3316>\gamma,\qquad \gamma=0.30 .
+\end{equation}
+By Lemma~\ref{lem:rad}, $A_d\ge\gamma I$ for all sufficiently large $d$ on the full space. It commutes with the orthogonal projection $\Pi$ onto radial functions. The two components of $g=\Pi g+(I-\Pi)g$ have zero cross term and the second has nonnegative energy. Thus replacing $g$ by $\Pi g$ lowers or preserves the energy of $A_d$, preserving its mass and nonnegativity.
+
+\subsection{The limiting minimization}
+In $L^2(0,\infty)$ let $a(s)=e^{-s/2}$ and $A=\alpha I+K$ with kernel of $K$ zero outside $[0,M]^2$ and inside given by
+\begin{equation}\label{eq:limit}
+ K(s,t)=\sum_{j=1}^3 K_j(s,t),\qquad
+ K_j(s,t)=\beta_jG_{y_j}(s,t)\frac{(S+T+2y_j)^2}{4ST}.
+\end{equation}
+For the limiting kernel one can check positivity directly on $[0,M]$. The first summand of \eqref{eq:split} times $G_y$ is a positive constant times $h(s)h(t)e^{st/(4y)}$, where $h(s)=(1+y/S)e^{-s^2/(8y)}$. Each partial exponential sum gives a nonnegative weighted sum of squares of moments of $hf$. Dominated convergence applies since the square is compact and $f\in L^2$ there. Cauchy--Schwarz and \eqref{eq:hs} bound the other summand on signed functions. Thus $A\ge0.33I$ by \eqref{eq:coer}, also on the tail where $A=\alpha I$. Define
+\begin{equation}\label{eq:sup}
+ D_*=\sup_{x\ge0}\{2\ip a x-\ip{Ax}x\}
+ =\sup_{0\ne x\ge0}\frac{\ip a x^2}{\ip{Ax}x}.
+\end{equation}
+Both suprema range over real $L^2$ functions. Maximizing along each nonnegative ray proves equality, and $0<D_*\le\norm a_2^2/\gamma$.
+
+Choose $g_d$ with $Q_d(g_d)\le m_d+1/d$. These functions have uniformly bounded norms. To obtain a uniform trial bound directly, take $g$ constant on $1\le s\le2$ and zero elsewhere, normalized to mass one. This shell has mass tending to $e^{-1}-e^{-2}$. There $K_c\le C(1+Y)^2$, whose Gaussian average is uniformly bounded. Therefore $m_d=O(1)$ and $\alpha\norm{g_d}_2^2\le Q_d(g_d)$.
+
+Put $x_d=\sqrt{\rho_d}\,\Pi g_d$ and extend by zero. For $d\ge4$, $\rho_d(s)\le e^{-s/2}$, so $\sqrt{\rho_d}\to a$ in $L^2$ by dominated convergence. Hence $\ip a{x_d}=1+o(1)$. Combining \eqref{eq:schur}, the projection inequality and Lemma~\ref{lem:rad} gives
+\[
+ m_d+1/d\ \ge\ \ip{Ax_d}{x_d}-o(1)
+ \ \ge\ \frac{\ip a{x_d}^2}{D_*}-o(1).
+\]
+To see the limit step directly, write $p_d=\ip a{x_d}\to1$. For any $C\ge0$ below the outer upper limit, pass to a subsequence on which the inner upper limits exceed $C$. Then \eqref{eq:opt} gives $Cm_d\le1$. Thus $C(p_d^2/D_*-o(1))\le1$ and $C\le D_*$. Letting $C$ increase to that limit gives
+\begin{equation}\label{eq:limsup}
+ \Ctrace\le\limsup_{d\to\infty}\limsup_{n\to\infty}
+           \frac{\B(E_n)}{W_{E_n}(1)}\le D_*.
+\end{equation}
+
+\paragraph{A uniform consequence used in the formalization.}
+For every $\epsilon>0$ there is one admissible set such that every probability on its open unit frequency ball with clipped energy $E_c\le2$ admits $x\ge0$ with
+$\ip a x\ge1-\epsilon$ and $\ip{Ax}x\le E_c+\epsilon$. To see the quantifiers, introduce a smoothing parameter $b>0$ and set
+\[
+ D_b(\mu)=\frac{\alpha\omega_d}{(2\pi)^d}\int e^{-b|x|^2}|\widehat\mu(x)|^2\dd x
+ +\omega_d\sum_{j=1}^3\beta_j\iint K_c(p,q)G_{d,y_j}(p-q)\dd\mu(p)\dd\mu(q).
+\]
+This is a sum of four Gaussian pair integrals. For fixed $d,b$, \eqref{eq:local} controls the error in \eqref{eq:cov} uniformly for $E_c\le2$. In the base term replace $K_c$ by one and insert $e^{-b|x|^2}\le1$ against $J_L|\widehat\mu|^2$. The $L^1$ errors from $(1-J_L)e^{-b|x|^2}$ and $(1-J_n)H$ tend to zero. Thus $D_b(\mu)\le E_c+o(1)$ simultaneously for all such measures.
+
+Here is a direct way to choose $b$ uniformly, even for atomic measures. Fix $d$ and $\eta>0$. We claim that some $b>0$ gives each $\mu$ with $D_b(\mu)\le3$ a continuous probability density $g$ relative to $\nu$, zero off $B$, with $Q_d(g)\le D_b(\mu)+\eta$.
+
+For an integer $n\ge 1$ put $u=n^2$, $v=n^2+n$, $b=1/(2u^2)$ and
+\[
+ h_n(z)=e^{-|z|^2}\min\{1,(n-|z|)_+\},\qquad
+ M_n=\int_{\R^d}h_n(z)\dd z,\qquad
+ k_p(x)=\frac{v^d}{M_n}h_n(vx-up).
+\]
+For $p\in B$, $k_p$ has unit Lebesgue integral. Wherever it is positive, $|x|<1$ and $|x-p|\le2/n$. Thus $g(x)=\omega_d\int k_p(x)\dd\mu(p)$ has the required support and mass, and is continuous by domination. Uniform continuity of the sum of the three weighted kernels on $\overline B^2$ bounds the change in their contribution by $\eta/2$ for all large $n$.
+
+For the remaining term use $h_n(z)\le e^{-|z|^2}$. Completing the square about $u(p+q)/(2v)$ gives
+\[
+ \int_B k_p(x)k_q(x)\dd x\le
+ \frac{v^d}{M_n^2}\left(\frac\pi2\right)^{d/2}e^{-u^2|p-q|^2/2}.
+\]
+Integration against $\mu\otimes\mu$ bounds $\alpha\norm{g}_2^2$ by the first term of $D_b$ times $(v/u)^d(\pi^{d/2}/M_n)^2$. This factor tends to one by dominated convergence. Choose $n$ large enough that it is at most $1+\eta/6$. The first term is at most three, proving the claim.
+
+Given $\delta>0$, take $\eta=\min(1,\delta/2)$. The projection estimates above allow us to fix $d$ so that each such density with $Q_d(g)\le4$ gives a nonnegative profile of mass at least $1-\eta$ and energy at most $Q_d(g)+\eta$, since $\norm g_2^2\le4/\alpha$. Now choose $b$ by the claim. The resulting profile has mass at least $1-\delta$ and energy at most $D_b+\delta$. Take $\delta=\min(1,\epsilon/2)$ and choose the spatial index last so the uniform error is at most $\delta$.
+
+Set $C=0.73258$ and $\epsilon=10^{-6}$. If $\Ctrace>C$, the set just constructed admits a measure whose normalized quotient exceeds $C$. Trimming and clipping give $E_c<1/C<2$, so the preceding construction applies. Testing \eqref{eq:sup} at $Cx$ gives
+\[
+ D_*\ge 2C\ip a x-C^2\ip{Ax}x>2C(1-\epsilon)-C-C^2\epsilon>0.73256.
+\]
+This contradicts the upper bound for $D_*$ proved below.
+
+\section{A computable upper bound for the continuous problem}\label{sec:dual}
+On $(M,\infty)$ the supremum in \eqref{eq:sup} is $e^{-M}/\alpha$, attained there by $a/\alpha$. Restrict to $[0,M]$ and write $B=A-\gamma I$. For any real $u\in L^2[0,M]$, positivity of $B$ implies
+$\ip{Bx}x\ge 2\ip{Bu}x-\ip{Bu}u$ by expansion at $u$. For $x\ge0$ and $b=a-Bu$, use $2bx-\gamma x^2\le b_+^2/\gamma-(\sqrt\gamma\,x-b_+/\sqrt\gamma)^2$ pointwise. Integration and the supremum over $x$ yield
+\begin{equation}\label{eq:dual}
+ D_*\le e^{-M}/\alpha+\ip{Bu}u+\frac{1}{\gamma}
+          \int_0^M [a(s)-(Bu)(s)]_+^2\dd s.
+\end{equation}
+We give a step trial here and a polynomial proof on page~\pageref{sec:trial}. Both bound the full supremum.
+
+\subsection{Enclosing a cell pair}
+Use the partition with breakpoints $0,3/20,1,3,7,16$, dividing the five segments into $30,90,90,90,90$ equal subintervals. In order from the left, the values $u_i$ are the 390 integers in Appendix~\ref{app:trial}, also supplied in \texttt{original/trial.txt}, multiplied by $10^{-9}$. All entries are nonnegative. This permits multiplication by $u_i u_{j\prime}$ in the energy bound and by $u_{j\prime}$ in the residual bound without reversing either inequality.
+
+Let $m,n$ be cell centers, $r,l$ their half-widths, and $v,w$ displacements from the centers. For mode $j$ set $y=y_j$, $K_0=K_j(m,n)$, $S=\max(c,m)$, $T=\max(c,n)$, $I=\one_{m>c}$, $J=\one_{n>c}$. The breakpoint $c$ is a cell boundary. Put
+\begin{align*}
+ k&=-\frac{m-n}{4y}+I\left(\frac{2}{S+T+2y}-\frac1S\right),\\
+ h&= \frac{m-n}{4y}+J\left(\frac{2}{S+T+2y}-\frac1T\right),
+ & C_y&=\frac{1}{4y}+\frac{1}{2y^2}.
+\end{align*}
+On the rectangle we have
+\begin{equation}\label{eq:log}
+ -C_y(v^2+w^2)
+ \le \log\frac{K_j(m+v,n+w)}{K_0}-kv-hw
+ \le \frac{Iv^2}{2(m-r)^2}+\frac{Jw^2}{2(n-l)^2}.
+\end{equation}
+Terms with zero numerator indicator are omitted even at the left endpoint zero. The log Gaussian contributes $-(v-w)^2/(8y)$ after the linear part. The twice-log numerator contributes a nonpositive remainder at least $-(Iv+Jw)^2/(2y)^2$, since its argument stays above $2y$. The two negative logarithms of the denominator have nonnegative remainders bounded using the smallest arguments in the cells. These facts prove \eqref{eq:log}.
+
+For the double average, exponentiate the upper estimate and average the two linear exponentials. The inequality $\sinh x/x\le e^{x^2/6}$ follows termwise from $(2k+1)!\ge6^k k!$ by induction, with the continuous value at zero. The average is at most
+\begin{equation}\label{eq:rectangle}
+ U_{ij'}^{(j)}=K_0\exp\left(\frac{Ir^2}{2(m-r)^2}+\frac{Jl^2}{2(n-l)^2}
+         +\frac{k^2r^2+h^2l^2}{6}\right)
+\end{equation}
+for cells $i,j'$. Thus the second term of \eqref{eq:dual} is bounded by
+\[
+ (\alpha-\gamma)\sum_i 2r_i u_i^2+
+   \sum_{i,j'} 4r_i r_{j'}u_i u_{j'}\sum_{j=1}^3 U_{ij'}^{(j)}.
+\]
+
+For the residual use the lower estimate in \eqref{eq:log} and $e^x\ge1+x$. Average in $w$ alone. This gives
+\[
+ \frac1{2l}\int_{-l}^l K_j(m+v,n+w)\dd w
+ \ge K_0[1+kv-C_y(r^2+l^2/3)] .
+\]
+Also $a(m+v)\le a(m)(1-v/2+r^2e^{r/2}/8)$ by Taylor's theorem. Hence on cell $i$ the residual is bounded above by $b_i+d_i v$ defined by
+\begin{align*}
+ b_i+d_i v={}&a(m)(1-v/2+r^2 e^{r/2}/8)-(\alpha-\gamma)u_i\\
+ &-\sum_{j'}2r_{j'}u_{j'}\sum_{j=1}^3 K_j(m,n)
+    [1+kv-C_{y_j}(r^2+r_{j'}^2/3)] .
+\end{align*}
+Each $n,k$ in the sum is evaluated at its cell pair and mode. If $b_i+|d_i|r_i<0$ the contribution is zero. Otherwise the integral of the squared positive part is at most $2r_i(b_i^2+d_i^2r_i^2/3)$. This latter estimate is always safe when the sign cannot be determined.
+
+\begin{computation}\label{cert:dual}
+With the stated witness and $\gamma=0.30$, the expression obtained by bounding \eqref{eq:dual} as above, including the tail, belongs to
+\[
+ [0.7325526097580223318966,\ 0.7325526097580223318967].
+\]
+This interval encloses the computed upper estimate. It does not enclose the unknown optimum from below.
+\end{computation}
+\begin{proof}[Conclusion of the proof of Theorem~\ref{th:C}]
+Certificate~\ref{cert:dual} gives $D_*<0.73256$. A separate polynomial proof begins on page~\pageref{sec:trial}. Apply \eqref{eq:limsup} and the lower bound in Section~\ref{sec:high}.
+\end{proof}
+
+\section{Reproducibility and verification boundaries}
+\begingroup\small\label{sec:computer}
+The arguments above reduce the numerical work to inequalities in at most two continuous parameters and a single step-function witness. The archive contains two interval implementations and additional global polynomial proofs. The first uses \texttt{python-flint} 0.9.0 with FLINT 3.6.0 \cite{flint} and Arb real balls \cite{arb} and exact rational polynomial arithmetic. The second uses integer intervals on a fixed dyadic grid, exact rational operations and MPFR directed rounding \cite{mpfr} via \texttt{gmpy2} 2.3.2. It shares the equations, parameters and witness, with separate source code and arithmetic. The symbolic normalization check uses SymPy 1.14.0 \cite{sympy} over the rationals. These are computational checks by different implementations within the same project. They do not constitute external peer review.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Test & Arb & Integer / MPFR\\\midrule
+Finite range, accepted subintervals & 43,072 & 41,678\\
+High range, accepted subintervals & 9,491 & 9,043\\
+Dual test, cells &390&390\\
+Coercivity lower estimate, rounded down &0.33164544&0.33164544\\
+Dual estimate, rounded up &0.732552610&0.732552610\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Covers.}
+For the finite range the first program bisects $[0,d]$. The second starts with three equal parts, uses $F_{d-2}(h)/F_{d-2}(0)$ from Section~3.1 and takes the second pair of Taylor orders in Certificate~\ref{cert:finite}. Both verify positivity of the denominator.
+
+For the high range the first program starts with $[0,7]$ and the second with seven unit intervals. Both use the left endpoint for the decreasing $B(u)$ multiplying nonnegative integral bounds. For the quartic branch of \eqref{eq:quartic}, the first program substitutes $z=z_l+(z_h-z_l)t$ in the difference and writes it as $\sum p_i t^i$. The degree-four Bernstein coefficients \cite{bern} are $\sum_{i\le j}p_i\binom ji/\binom4i$. The second program works in the original coordinate and replaces $z^i$ by the elementary symmetric polynomial of degree $i$ on $4-j$ copies of $z_l$ and $j$ copies of $z_h$, divided by $\binom4i$. This is the same identity by multilinear interpolation. Strict negativity of all five upper endpoints suffices since the bases are nonnegative and sum to one. Every rejected interval is split at an exact rational point. A depth or grid failure aborts the calculation. The tests of $H$ and \eqref{eq:tailH} also cover frequencies outside the lens.
+
+\paragraph{Rounding and the dual bound.}
+The first set of precisions is $384+6d$, 320 and 112 bits, respectively. Replaying at $576+6d$, 416 and 176 bits yields the same subdivision counts. The second uses 768, 384 and 176 fractional bits. Integer endpoints are rounded outwards at products and reciprocals. Elementary functions use MPFR with 96 additional bits and directed endpoint evaluation. In particular $e^{x^2/2}\erfc(x/\sqrt2)$ is evaluated before conversion to fixed point. The two programs assemble \eqref{eq:dual} in different orders, one by rows and the other by symmetric pairs. Both also verify \eqref{eq:coer}. As a sensitivity check, using the same witness and the admissible value $\gamma=0.33$ gives a slightly smaller upper estimate in
+$[0.7325498780543975758581,0.7325498780543975758582]$ in both implementations. The stated theorems use only $0.30$.
+
+\endgroup
+\clearpage
+\begingroup\small
+\paragraph{Provenance.}
+This manuscript consolidates the project's RN78 and RN79 working notes. AI assistance was used in mathematical development, drafting and verification. This draft has not been submitted for publication.
+
+\paragraph{Global alternatives to interval subdivision.}
+In dimensions $2$ through $41$ the Lean proof uses a polynomial in the cap height. In higher dimensions it uses twenty identities valid on entire parameter bands. The formal proof of the upper estimate uses a polynomial trial in place of the $390$ cell values. The file \texttt{check/Release.lean} checks the exact statements against \texttt{CountingClaim} and \texttt{TraceClaim} in \texttt{formal/Target.lean}.
+
+\subsection*{A global certificate for the high-dimensional comparison}\label{sec:global}
+Here is a second way to prove \eqref{eq:quartic}. It works on the entire half-line $u\ge0$. It uses the four prescribed choices of $s$, with no subdivision in $u$ or in the reciprocal dimension $z$ within a band.
+
+\paragraph{A rational Gaussian bound.}
+The function $B_0$ in \eqref{eq:moments} is the Gaussian Mills ratio. See \cite{mills} for rational bounds. We use a shifted even moment to control all orders with one error per argument.
+Set $C_n(x)=\int_0^\infty(2-v)^n e^{-v^2/2-xv}\dd v$. Then $C_0=B_0$ and
+\[
+ C_1=(x+2)C_0-1,\qquad
+ C_{n+1}=(x+2)C_n+nC_{n-1}-2^n\quad(n\ge1).
+\]
+These identities follow by integrating the derivative of the integrand defining $C_n$. Write $C_n=Q_n B_0-P_n$. Thus $Q_0=1$, $Q_1=x+2$, $P_0=0$, $P_1=1$ and the same two-term recursion applies with final terms $0$ and $+2^n$, respectively. In particular $Q_n(x)>0$ for $x\ge0$. With $P=P_{24}$, $Q=Q_{24}$, the even power gives
+\[
+ 0\le C_{24}(x)\le C_{24}(0)
+ =1227820993510153\sqrt{\pi/2}-1538845401153536
+ \le 8105503=:E .
+\]
+The last bound uses $\sqrt{\pi/2}\le1.253314137315501$. Hence at each of the four arguments $x_j=(1+2c_j)u$ we can use
+\[
+ B_0(x_j)=\frac{P(x_j)+e_j}{Q(x_j)},\qquad 0\le e_j\le E.
+\]
+Use the \emph{same} $e_j$ for every order of the moment recurrence in \eqref{eq:moments}. After multiplication by $D(u)=\prod_jQ(x_j)$, all seven $W_i$ are polynomials in $u$ affine in the four errors. The two applications of the linear table operation preserve this property.
+
+\paragraph{A polynomial below the rescaled envelope.}
+Put $a=0.39285$, $b=0.0714$, $c=0.28285$, $h=0.4857$ and $S_n(t)=\sum_{k=0}^{n-1}t^k/k!$. For $y\ge0$ let
+\begin{align*}
+ L_n(y)={}&0.787\big(2S_{n+2}(ay)-S_{n+2}(by)\big)\\
+ &+0.213\big(S_{n+2}(cy)+(16h/9)yS_{n+1}(cy)
+                  -(8h^2/9)y^2 S_n(cy)\big).
+\end{align*}
+Then $L_{25}(y)\le e^{ay}H(y)$. Indeed $L_n$ tends to the right side. For $n\ge25$ the increment is nonnegative because $b<a$ and
+\[
+ 0.213(8h^2/9)(n+2)(n+1)c^n\le0.787a^{n+2}.
+\]
+The latter inequality holds at $25$ by rational arithmetic and propagates since $(n+3)c\le(n+1)a$. In the opposite direction, for $0\le s\le1$ use
+\[
+ \frac{e^s\sqrt{2/\pi}}{M_\infty^2}\le
+ J_s:=\frac{0.7978846}{M_\infty^2}\left(S_{10}(s)+2s^{10}/10!\right)
+\]
+when $M_\infty\ne0$. This follows from the geometric bound on the exponential tail and $\pi>3.1415926$.
+
+\clearpage
+\paragraph{One polynomial comparison for both branches.}
+Let $A(z)=1-0.831z-2.12z^2$ and let $V(z)$ denote the quartic in \eqref{eq:quartic}. Write $w=(2u/5)^{12}$. The smaller of $W_0,V(z)$ is nonnegative, since the integrand for $V$ contains $1-X+X^2/2\ge0$. It is at most $(V(z)+wW_0)/(1+w)$. This choice gives the quartic more weight near zero and suppresses its large powers of $u$ at infinity. As $A>0$ on the bands, it suffices to prove positivity of
+\[
+ D(u)\left[(1+w)T_0 L_{25}(u^2)A(z)-J_s\big(V(z)+wW_0\big)\right].
+\]
+For a band $[l,h']$ in $z$, replace $z^m$ by the elementary symmetric polynomial of degree $m$ in $4-k$ copies of $l$ and $k$ copies of $h'$, divided by $\binom4m$. For $k=0,\ldots,4$ the results are the five Bernstein coefficients. Their weights $\binom4k t^k(1-t)^{4-k}$ at $t=(z-l)/(h'-l)$ are nonnegative and sum to one.
+
+\paragraph{Exact identities.}
+Each coefficient has the form $F(u)+\sum_j e_j G_j(u)$. The checker writes $G_j=L_j^+-L_j^-$ with both parts having nonnegative coefficients. It splits the signs of the coefficients of the error term \emph{before} multiplying by $J_s\prod_{i\ne j}Q(x_i)$, which itself has nonnegative coefficients. It remains to check the degree-160 polynomial
+\[
+ f=F-E\sum_j L_j^- ,
+ \qquad F+\sum_j e_j G_j=f+\sum_j\big(e_jL_j^++(E-e_j)L_j^-\big).
+\]
+Write $f=f_0+u^{80}f_1$ by splitting its coefficient list after degree 79. For $(g,j)=(f_0,62),(f_1,26)$ use the respective positive rational numbers $r$ below. Compute
+\[
+ B=\frac{rg'(r)-jg(r)}{r^{j+1}},\qquad
+ A=\frac{g(r)}{r^j}-Br,\qquad
+ g(u)=u^j(A+Bu)+(u-r)^2R(u).
+\]
+Exact division gives zero remainder. In each case $A>0$, $B\ge0$, $R(0)>0$ and all coefficients of $R$ are nonnegative. This proves strict positivity even at zero. The split is by degree only. Both identities hold for every $u$.
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+$10^5s$ & $k=0$ & $k=1$ & $k=2$ & $k=3$ & $k=4$\\
+\midrule
+23304 & 125087,447768 & 124871,447760 & 124657,447752 & 124444,447744 & 124234,447735\\
+23367 & 124205,447742 & 123879,447729 & 123555,447715 & 123232,447699 & 122908,447683\\
+23436 & 122892,447691 & 122576,447674 & 122257,447657 & 121931,447638 & 121595,447617\\
+23493 & 121591,447624 & 121467,447616 & 121340,447608 & 121211,447600 & 121080,447591\\
+\bottomrule
+\end{tabular}
+
+Each pair lists $10^5r$ for $f_0$ and $f_1$, in that order.
+\end{center}
+\paragraph{Kernel check.}
+The Lean proof splits each $G_j$ by coefficient sign after clearing the denominators. The external check in \texttt{global\_rows.py} splits before multiplication by a polynomial with nonnegative coefficients. Both give valid decompositions, though the two $f$ need not agree.
+
+Lean generates the two blocks from the tabulated pivots. It checks the expanded identity for the constant term and for each of the four independent error coefficients. The comparison uses Kronecker substitution \cite[Section 1]{harvey}. It clears rational denominators and moves negative terms to the other side. Each side then has nonnegative integer coefficients. With $B_*=2^{6144}$, the kernel checks equality at $B_*$ and an upper bound strictly below $B_*$ for the sum of the coefficients on each side. Reduction modulo $B_*$ identifies the constant terms. Subtraction and division by $B_*$ then identify all remaining coefficients by induction. This argument certifies equality as polynomials without any assumption on the accuracy of the witness generation.
+
+\clearpage
+\subsection*{One polynomial per dimension from 2 through 41}\label{sec:middle}
+We give a second proof of \eqref{eq:target} in these dimensions. It uses the Taylor orders of the second implementation in Section~3 and replaces the entire displacement cover by one polynomial sign test for each $d$. Set $h=\sqrt{y/d}$, $m=d-1$, $S=\sqrt{1-h^2}$ and $F=F_{m-1}(0)$. Thus $0\le h\le1$ and $y=dh^2$.
+
+\paragraph{A shared cap error.}
+For $i\ge0$ define
+\[
+ R_i=\int_0^{\arccos h}\sin^{m-1}\theta\,(1-\cos\theta)^i\dd\theta,
+ \quad t_0=1,\qquad t_{i+1}=t_i\frac{m+i}{m+2i}.
+\]
+The derivative of $\sin^m\theta(1-\cos\theta)^i$ integrates to
+\[
+ (m+2i)R_i-(m+i)R_{i+1}=S^m(1-h)^i.
+\]
+Let $L=5d+60$ and $P(h)=\sum_{i=0}^{L-1}t_i(1-h)^i/(m+2i)$. Multiplication by $t_i/(m+2i)$ and summation give
+\[
+ R_0=S^mP(h)+t_L R_L,\qquad
+ R_0=S^m(P(h)+e),\qquad 0\le e\le E:=P(0)t_L/(1-t_L).
+\]
+Indeed $0\le R_L\le R_0$ and $t_L<1$, so $(1-t_L)R_L\le S^mP(0)$. When $h=1$ take $e=0$. This estimate holds for both parities and has no singularity at either endpoint.
+
+\paragraph{Two polynomial recurrences.}
+Use the recurrence \eqref{eq:cap} for $V_j,I_j$ twice, with the following initial pairs in place of $V_0,V_1$:
+\[
+ (1,-y),\qquad (0,dh/m).
+\]
+In each run apply the linear functional
+\[
+ \sum_{j=0}^{2d+54}\frac{(-2c)^j}{j!}
+ \left[(s+y)^2 I_j+2(s+y)I_{j+1}+I_{j+2}\right].
+\]
+Call the outputs $A(h),B(h)$ respectively. The actual initial pair is $S^m/F$ times the first pair multiplied by $P(h)+e$ plus $S^m/F$ times the second. Thus the upper Taylor sum in Section~3 equals
+\[
+ \frac{S^m}{F}\big[A(h)(P(h)+e)+B(h)\big]
+ \le \frac{S^m}{F}\big[A(h)P(h)+B(h)+CE\big],
+ \qquad C=\sum_i |[h^i]A|.
+\]
+One shared error suffices, regardless of the signs of the coefficients in the moment recurrence. For $h<1$ the bracket on the right is nonnegative because the original sum bounds a nonnegative integral and $S>0$. By continuity the bracket remains nonnegative at $h=1$, so the upper bound for $S^m$ below applies at both endpoints.
+
+\clearpage
+\paragraph{Algebraic bounds for the remaining factors.}
+Write $M_-$ for the lower sum in \eqref{eq:taylor} with $n=2d+71$. Use the recurrence for $F$ at zero with $F_0(0)$ replaced by $3.1415926/2$ to obtain a positive lower bound $F_-$. For $a=(1+2s/d)^d$ take $r_+=(1+\lfloor\sqrt{10^{32}a}\rfloor)/10^{16}$, checking $r_+^2\ge a$. Set
+\[
+ U_0=1,\qquad U_{j+1}=U_j+(1-h^2-U_j^2)/2,\qquad
+ W=(1-h^2)^{\lfloor m/2\rfloor}U_6^{m\bmod 2}.
+\]
+Since $U_{j+1}-S=(U_j-S)(1-(U_j+S)/2)$, induction gives $S\le U_j\le1$ and $S^m\le W$. With $T_n(x)=\sum_{j=0}^n(-x)^j/j!$ and $v=(\tau+\delta)y$, put
+\begin{align*}
+ \Phi_-(y)={}&(1-\mu)\big(2T_{75}(\tau y)-T_{88}(4\tau y)\big)\\
+ &+\mu\big((1+16by/9)T_{75}(v)-(8b^2y^2/9)T_{76}(v)\big).
+\end{align*}
+By the one-sided Taylor bounds, $\Phi_-\le\Phi$. It suffices to prove
+\[
+ D_d(h)=T_0^{\rm lens}\Phi_-(dh^2)
+ -\frac{r_+ W}{F_- M_-^2}\big(A(h)P(h)+B(h)+CE\big)>0,
+ \quad T_0^{\rm lens}=5000/3617.
+\]
+
+\paragraph{A global sign certificate.}
+Clear the positive denominator to obtain $p\in\mathbb Z[h]$ of degree $n$. Set $g(t)=(1+t)^n p(t/(1+t))$. This substitution covers $0\le h<1$. The leading coefficient $p(1)$ checks the remaining endpoint. The checker transforms the coefficient list by a factorial convolution, then verifies the inverse identity
+\[
+ p(h)=\sum_{i=0}^n [t^i]g\, h^i(1-h)^{n-i}
+\]
+by Horner evaluation over the integers. For $4\le d\le20$ every coefficient of $g$ is positive. For $21\le d\le41$ the external checker uses a single decomposition
+\[
+ g(t)=t^j(a+bt)+(t-r)^2Q(t)
+\]
+suffices. The formula for a square block above gives $a,b$ from $g,j,r$. Exact division checks the identity and $a,b,r,Q(0)>0$, with all coefficients of $Q$ positive. This proves strict positivity also at $t=0$.
+
+The external computation in \texttt{finite\_global.py} treats $4\le d\le41$. The Lean proof covers $2\le d\le41$. It takes a power of two for $C$ and proves $A<C$ by the same substitution. It checks $h=1$ directly. Each intermediate expression $f$ carries a degree bound $k$ and the polynomial $(1+t)^k f(t/(1+t))$. Addition raises both bounds to their maximum. Multiplication adds the bounds. The resulting polynomial may contain extra factors of $1+t$. Dimensions 2 and 3 also have positive coefficients. Lean uses a square from dimension 20 onwards.
+
+\paragraph{Constructing the square in Lean.}
+Write $G$ for the integer numerator, $K$ for the degree bound, $r/q$ for the pivot and $L$ for the packing base. Seek
+\[
+ r^{j+1}q^{K-j}G(t)=(a+bt)t^j+(qt-r)^2 Z(t).
+\]
+With $v=qL-r$, the congruence $(r+v)^j(r-jv)\equiv r^{j+1}\pmod{v^2}$ suggests taking $a+Lb$ from the remainder of $q^K G(L)(r-jv)$ modulo $v^2$. This is only a way to choose candidate coefficients. The kernel checks the entire displayed identity by the digit bound, proves $a,r,Z(0)>0$ and verifies that $b$ and all coefficients of $Z$ are nonnegative. For $t>0$ the first term is positive. At zero the square term is positive.
+
+\clearpage
+\subsection*{Scope of the Lean 4 verification}
+\small
+The proofs use Lean and Mathlib v4.22.0 \cite{lean,mathlib}. The build audits each named theorem. The finite matrix and sampling steps follow the mathematical strategy in \cite[Sections 4--6]{tanaka}. The quarter bound there does not supply our heat and lens inputs.
+
+\paragraph{Fourier normalization.}
+For open $E$ of positive finite volume, \texttt{fourier\_overlap} proves the formula for $\rho$ in Section~\ref{sec:trace} directly. To avoid assuming the finiteness of $P$, insert a Gaussian factor. For $t>0$, expand $|\widehat\sigma|^2$ over two independent spatial samples. The Gaussian integral in $\xi$ and the substitution $y=x+z+tv$ give
+\[
+ \int e^{-t^2|\xi|^2/4}\cos(\xi\cdot z)\dd P(\xi)
+   =\pi^{-d/2}\int e^{-|v|^2}\rho(z+tv)\dd v .
+\]
+Indeed $|\rho(z+h)-\rho(z)|\le 2(1-\rho(h))$ by translating one factor and integrating the absolute difference of the indicators. Openness and dominated convergence imply $\rho(h)\to1$ as $h\to0$. For $t=1/(n+1)$ the right side tends to $\rho(z)$. Fatou's lemma at zero gives $P(\R^d)\le1$. Dominated convergence on the left then yields the identity for every $z$ and equality of the mass at zero.
+
+\paragraph{Lower bound.}
+For every nonempty bounded open set and positive scales, \texttt{heat\_moment\_bound} proves $\frac89 L_1^2\le(1-L_0)L_2$ from \eqref{eq:spline}, the Gaussian fourth moment and Fatou's lemma. After reflection and the midpoint substitution, \texttt{lens\_tail} proves \eqref{eq:target} for $d\ge2$ and $y\ge49$. Lean handles empty lenses and proves \eqref{eq:taylor} and \eqref{eq:cover}. The theorem \texttt{cap\_moment\_value} proves \eqref{eq:cap} for $I_j$ on $[0,d]$ using the sine integral for $V_0$, and \texttt{lower\_positive} proves positivity of the second lower sum.
+
+For $d\ge42$, \texttt{high\_mass}, \texttt{high\_polar} and \texttt{section\_estimate} prove the normalization, change of variables and density bounds. The theorem \texttt{gaussian\_value} proves the moment calculation. The theorem \texttt{global\_done} proves all twenty identities. Theorem \texttt{middle\_done} proves \texttt{middleAlgebra} in dimensions 4 through 41. Dimensions two and three use the same proof of positivity by coefficients.
+
+\paragraph{Variational count.}
+Finite sampling gives smooth trials on $R\Omega$. Pullback scales energy by $R^{2-d}$. Integration by parts identifies weak derivatives. Compactness of the coefficient sphere gives a uniform strict Rayleigh bound. A finite $L^2$ net of radius one for the closure of the Sobolev ball of squared radius $1+R^2$ separates unit vectors in low subspaces. Thus \texttt{count\_all} gives \eqref{eq:N} and \texttt{eigenvalue\_lt} its corollary for variational levels. 
+The identification with the operator spectrum uses classical spectral theory outside Lean. Apply \cite[Theorem 4.1 and Eq.~(10.4)]{lau} to the shifted form $\|\nabla u\|_2^2+\|u\|_2^2$ on $H^1(\Omega)$. The form is coercive, its domain contains $C_c^\infty(\Omega)$ and is dense in $L^2(\Omega)$, and the embedding is compact by hypothesis. Subtracting one from the $(k+1)$st level gives $\mu_k$ with multiplicity. Minimizing over dimensions greater than $k$ gives the same infimum as using dimension $k+1$, by restriction to a subspace.
+
+\paragraph{Trace quotient.}
+Lean uses the kernel integrals in \eqref{eq:trace} and $\Tr(A_\eta^2)=\iint |A_\eta(p,q)|^2\dd\eta(p)\dd\eta(q)$. The operator identities are justified in Section~\ref{sec:trace} outside Lean. Theorem \texttt{continuous\_dual} includes coercivity for \eqref{eq:limit} and the half-line tail. Using \texttt{stripes}, \texttt{uniform\_model} bounds $D_b$ with three harmonics. Theorem \texttt{smooth\_reduction} constructs the density $g/\omega_d$. Theorems \texttt{ball\_depth} and \texttt{freeze\_energy} give the depth substitution and \eqref{eq:schur}. With \texttt{halfLine\_projection}, these yield \texttt{density\_radial} for continuous densities with $Q_d(g)\le4$. Theorem \texttt{trace\_bounds} completes the proof using the polynomial trial below. The numerical check of Appendix~A is separate.
+
+\paragraph{Sampling and compactness.}
+Parseval and Gaussian averaging give \texttt{binary\_field}. Conditional averaging selects labels at subcube centres. Disjoint translates control all shifts. On an open convex set of diameter below $\delta$, interior mollification, half chords and Fatou's lemma give $\inf_z\|u-z\|_2^2\le 4\cdot 2^d\delta^2\|\nabla u\|_2^2$ for weak gradients. This elementary Poincaré estimate suffices here. For the sharp convex-domain inequality see \cite{pw}. Finite grids give compactness, which passes to a finite disjoint union of pieces.
+
+\clearpage
+\subsection*{A global polynomial proof of the trace ceiling}\label{sec:trial}
+\small
+The proof of \texttt{trace\_bounds} uses one polynomial trial. Work on $[0,16]$ with $\alpha=0.48$, $\gamma=0.30$ and $B=A-\gamma I$ as in \eqref{eq:dual}. Write $h(s)=\max(0.15,s)$. For the 59 pairs $(d_i^+,d_i^-)$ in \texttt{TrialCode.lean}, in order starting at $i=0$, set
+\[
+ P(s)=10^{-90}\sum_{i=0}^{58}(d_i^+-d_i^-)s^i,\qquad
+ p=\one_{s>0.2}P,\qquad u=hp,\qquad r=h(a-Au).
+\]
+The correction $v=\one_{s\le0.2}(0.025+0.103s-0.83(h-0.15))$ is nonnegative and $pv=0$. Only the competitor $x$ in the supremum must be nonnegative. For $b=Bu$ we have $h[a-b]_+\le |h(a-b)+v|$. Substitute $h(a-b)=r+\gamma h^2p$ and expand the square. Since $1/(\gamma h^2)\le150$, this gives
+\[
+ bu+[a-b]_+^2/\gamma\ \le\ (ha+r)p+150(r+v)^2 .
+\]
+
+\paragraph{Uniform error.}
+Put $T_n(z)=\sum_{i=0}^n(-z)^i/i!$, $q(s)=T_{45}(s/2)$ and
+\[
+ L(s,t)=\sum_{j=1}^3 w_j T_{79}\left(\frac{(s-t)^2}{8y_j}\right)
+             (h(s)+h(t)+2y_j)^2,\quad
+ R=hq-\alpha h^2p-Lp ,
+\]
+where $(Lp)(s)=\int_0^{16}L(s,t)p(t)\dd t$. Set
+\[10^{14}(w_1,w_2,w_3)=(775977920246,149579766,56500525).\]
+Each coefficient differs from $\beta_j e^{-y_j/2}/(4\sqrt{8\pi y_j})$ by at most $5\cdot10^{-11}$. Bound the square root by squaring, with $3.14159265358979323846<\pi<3.14159265358979323847$. Use $\cos(2\pi j\alpha)=(-1)^j\cos(\pi j/25)$ with the six- and seven-term cosine sums, and bound $e^{-31/40}$ by $T_{17}$ and $T_{16}$ before raising to $j^2$ (\texttt{Factors.lean}).
+For the two variable arguments, $s/2\le8$ and $(s-t)^2/(8y_j)\le21$. Taylor remainders are at most $8^{46}/46!$ and $21^{80}/80!$ respectively. As $h(s)+h(t)+2y_j\le60$, this yields
+\[
+ |h(a-q)|\le10^{-7},\qquad
+ |h(s)K(s,t)h(t)-L(s,t)|\le 11\cdot10^{-7}.
+\]
+
+\paragraph{Three exact integrals.}
+The rational comparisons in \texttt{TrialNorm}, \texttt{ScoreSound} and \texttt{MomentBridge} give
+\[
+ \int p^2\le2,\qquad \int(hq+R)p\le0.73244,\qquad \int(R+v)^2\le10^{-7}.
+\]
+For replication write $P(t)=\sum_k P_k t^k$ and set
+$m_i=\sum_k P_k(16^{i+k+1}-0.2^{i+k+1})/(i+k+1)$.
+Since $h(t)=t$ on the support of $p$, all convolutions follow from
+\[
+ \int (s-t)^n t^\ell p(t)\dd t
+ =\sum_{i=0}^n(-1)^i\binom ni s^{n-i}m_{i+\ell}
+ \qquad (n\le158,\quad \ell=0,1,2).
+\]
+Expand and integrate powers, splitting only where $h$ or the indicator changes formula. The proof in \texttt{DualClosed} verifies the resulting polynomial action by exact coefficient identities.
+
+Cauchy--Schwarz gives $\int|p|\le6$, hence $|r-R|\le10^{-5}$.
+By $(r+v)^2\le2(R+v)^2+2(r-R)^2$, the integral of the dual integrand is at most
+$0.73244+300\cdot10^{-7}+6\cdot11\cdot10^{-6}+16\cdot3\cdot10^{-8}<0.73255$.
+Adding $e^{-16}/\alpha<10^{-5}$ gives $D_*<0.73256$, as required.
+
+\clearpage
+\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{1pt}
+\small
+\bibitem{ji} Z. Ji, \emph{On Pólya's conjecture and the optimization of Neumann eigenvalues}, preprint, 2026. \href{https://arxiv.org/abs/2612.21744v2}{arXiv:2612.21744v2}.
+\bibitem{kp} A. Ka{\l}amajska and J. Peszek, \emph{On some nonlinear extensions of the Gagliardo--Nirenberg inequality with applications to nonlinear eigenvalue problems}, preprint, 2011. \href{https://arxiv.org/abs/1104.1967}{arXiv:1104.1967}.
+\bibitem{kroger} P. Kröger, \emph{Upper bounds for the Neumann eigenvalues on a bounded domain in Euclidean space}, J. Funct. Anal. \textbf{106} (1992), 353--357. \href{https://doi.org/10.1016/0022-1236(92)90052-K}{doi:10.1016/0022-1236(92)90052-K}.
+\bibitem{kroger94} P. Kröger, \href{https://doi.org/10.1006/jfan.1994.1146}{\emph{Estimates for sums of eigenvalues of the Laplacian}}, J. Funct. Anal. \textbf{126} (1994), 217--227.
+\bibitem{laptev} A. Laptev, \href{https://www.ma.imperial.ac.uk/~alaptev/Papers/dn.pdf}{\emph{Dirichlet and Neumann eigenvalue problems on domains in Euclidean spaces}}, J. Funct. Anal. \textbf{151} (1997), 531--545.
+\bibitem{polya54} G. Pólya, \emph{Mathematics and Plausible Reasoning}, Vols. I and II, Princeton University Press, 1954.
+\bibitem{polya} G. Pólya, \emph{On the eigenvalues of vibrating membranes}, Proc. London Math. Soc. (3) \textbf{11} (1961), 419--433.
+\bibitem{tanaka} T. Tanaka (human sponsor and submitter), \emph{A dimension-independent quarter of the Neumann Weyl count}. Hexagon preprint, 18 December 2026. \href{https://hexagonmath.org/2612.03993v1}{Hexagon 2612.03993v1}.
+\bibitem{torquato} S. Torquato, \emph{Necessary conditions on realizable two-point correlation functions of random media}, Ind. Eng. Chem. Res. \textbf{45} (2006), 6923--6928. \href{https://arxiv.org/abs/cond-mat/0606577}{arXiv:cond-mat/0606577}.
+\bibitem{rs} M. Reed and B. Simon, \emph{Methods of Modern Mathematical Physics IV: Analysis of Operators}, Academic Press, 1978.
+\bibitem{safarov} Y. Safarov, \emph{Lower bounds for the counting function of integral operators}, 2013. \href{https://arxiv.org/abs/1308.4078}{arXiv:1308.4078}.
+\bibitem{simon} B. Simon, \emph{Trace Ideals and Their Applications}, 2nd ed., Mathematical Surveys and Monographs \textbf{120}, American Mathematical Society, 2005. \href{https://doi.org/10.1090/surv/120}{doi:10.1090/surv/120}.
+\bibitem{lau} R. S. Laugesen, \href{https://publish.illinois.edu/rlaugesen/files/2023/07/595Lectures.pdf}{\emph{Spectral Theory of Partial Differential Equations}}, lecture notes, 17 June 2021, Chapters 4 and 10 and Appendix B.
+\bibitem{mc} C. McDiarmid, \href{https://doi.org/10.1017/CBO9781107359949.008}{\emph{On the method of bounded differences}}, Surveys in Combinatorics, 1989, London Math. Soc. Lecture Note Ser. \textbf{141}, 148--188.
+\bibitem{schur} J. Schur, \href{https://doi.org/10.1515/crll.1911.140.1}{\emph{Bemerkungen zur Theorie der beschränkten Bilinearformen mit unendlich vielen Veränderlichen}}, J. Reine Angew. Math. \textbf{140} (1911), 1--28.
+\bibitem{oai} OpenAI, \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{\emph{Euclidean geometry in the asymptotic spectrum of tensors}}, OpenAI Math Release preprint, 2026.
+\bibitem{pw} L. E. Payne and H. F. Weinberger, \href{https://doi.org/10.1007/BF00252910}{\emph{An optimal Poincaré inequality for convex domains}}, Arch. Rational Mech. Anal. \textbf{5} (1960), 286--292.
+\bibitem{bern} J. Titi and J. Garloff, \href{https://www.reliable-computing.org/reliable-computing-25-pp-024-037.pdf}{\emph{Fast determination of the tensorial and simplicial Bernstein forms of multivariate polynomials and rational functions}}, Reliable Computing \textbf{25} (2017), 24--37.
+\bibitem{mills} A. Gasull and F. Utzet, \emph{Approximating Mills ratio}, 2013. \href{https://arxiv.org/abs/1307.3433}{arXiv:1307.3433}.
+\bibitem{harvey} D. Harvey, \emph{Faster polynomial multiplication via multipoint Kronecker substitution}, 2007. \href{https://arxiv.org/abs/0712.4046}{arXiv:0712.4046}.
+\bibitem{flint} The FLINT team, \href{https://flintlib.org/}{\emph{FLINT: Fast Library for Number Theory}}, version 3.6.0, 2026.
+\bibitem{arb} F. Johansson, \href{https://doi.org/10.1109/TC.2017.2690633}{\emph{Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic}}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{mpfr} L. Fousse, G. Hanrot, V. Lefèvre, P. Pélissier and P. Zimmermann, \href{https://doi.org/10.1145/1236463.1236468}{\emph{MPFR: A multiple-precision binary floating-point library with correct rounding}}, ACM Trans. Math. Softw. \textbf{33} (2007), Art. 13.
+\bibitem{sympy} A. Meurer et al., \href{https://doi.org/10.7717/peerj-cs.103}{\emph{SymPy: Symbolic computing in Python}}, PeerJ Comput. Sci. \textbf{3} (2017), e103.
+\bibitem{lean} L. de Moura and S. Ullrich, \href{https://lean-lang.org/papers/lean4.pdf}{\emph{The Lean 4 theorem prover and programming language}}, CADE-28, 2021.
+\bibitem{mathlib} The mathlib Community, \href{https://doi.org/10.1145/3372885.3373824}{\emph{The Lean mathematical library}}, CPP, 2020.
+\end{thebibliography}
+\endgroup\clearpage
+\appendix
+\section{The integer witness for the upper estimate}\label{app:trial}
+Number the cells in Section~\ref{sec:dual} from 1 to 390, from left to right. Write $u_i=10^{-9}q_i$. The first 36 values of $q_i$ are zero. Each row below starts with the indicated index $i$ and lists consecutive integers $q_i,q_{i+1},\ldots$. The final row ends at $q_{390}$.
+
+\begin{center}
+\fontsize{8.6}{10.5}\selectfont
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}r@{\hspace{8pt}}rrrrrrrr@{}}
+\toprule
+$i$ & $q_i$ & $q_{i+1}$ & $q_{i+2}$ & $q_{i+3}$ & $q_{i+4}$ & $q_{i+5}$ & $q_{i+6}$ & $q_{i+7}$\\
+\midrule
+\textcolor{teal}{37} & 35566553 & 95239750 & 149319465 & 198471799 & 243261835 & 284172085 & 321617031 & 355954708\\
+\textcolor{teal}{45} & 387495988 & 416512101 & 443240748 & 467891129 & 490648088 & 511675550 & 531119400 & 549109897\\
+\textcolor{teal}{53} & 565763704 & 581185621 & 595470050 & 608702251 & 620959425 & 632311635 & 642822621 & 652550485\\
+\textcolor{teal}{61} & 661548309 & 669864679 & 677544149 & 684627654 & 691152867 & 697154514 & 702664659 & 707712952\\
+\textcolor{teal}{69} & 712326850 & 716531816 & 720351497 & 723807880 & 726921437 & 729711249 & 732195124 & 734389700\\
+\addlinespace[3pt]
+\textcolor{teal}{77} & 736310539 & 737972213 & 739388377 & 740571843 & 741534643 & 742288086 & 742842812 & 743208837\\
+\textcolor{teal}{85} & 743395602 & 743412011 & 743266467 & 742966910 & 742520843 & 741935366 & 741217196 & 740372702\\
+\textcolor{teal}{93} & 739407916 & 738328561 & 737140070 & 735847600 & 734456053 & 732970089 & 731394142 & 729732430\\
+\textcolor{teal}{101} & 727988971 & 726167595 & 724271949 & 722305515 & 720271612 & 718173411 & 716013939 & 713796088\\
+\textcolor{teal}{109} & 711522622 & 709196186 & 706819306 & 704394404 & 701923795 & 699409698 & 696854238 & 694259451\\
+\addlinespace[3pt]
+\textcolor{teal}{117} & 691627291 & 688959629 & 686258261 & 683524911 & 678875297 & 672219745 & 665429549 & 658521876\\
+\textcolor{teal}{125} & 651512388 & 644415394 & 637243976 & 630010117 & 622724794 & 615398082 & 608039228 & 600656728\\
+\textcolor{teal}{133} & 593258397 & 585851420 & 578442416 & 571037477 & 563642216 & 556261806 & 548901013 & 541564231\\
+\textcolor{teal}{141} & 534255511 & 526978587 & 519736897 & 512533610 & 505371646 & 498253690 & 491182212 & 484159482\\
+\textcolor{teal}{149} & 477187586 & 470268435 & 463403779 & 456595221 & 449844221 & 443152112 & 436520102 & 429949290\\
+\addlinespace[3pt]
+\textcolor{teal}{157} & 423440665 & 416995119 & 410613451 & 404296373 & 398044515 & 391858432 & 385738607 & 379685456\\
+\textcolor{teal}{165} & 373699332 & 367780531 & 361929290 & 356145796 & 350430188 & 344782557 & 339202953 & 333691383\\
+\textcolor{teal}{173} & 328247818 & 322872192 & 317564405 & 312324325 & 307151792 & 302046616 & 297008581 & 292037445\\
+\textcolor{teal}{181} & 287132945 & 282294794 & 277522684 & 272816290 & 268175266 & 263599250 & 259087864 & 254640713\\
+\textcolor{teal}{189} & 250257390 & 245937474 & 241680531 & 237486116 & 233353771 & 229283030 & 225273417 & 221324446\\
+\addlinespace[3pt]
+\textcolor{teal}{197} & 217435623 & 213606448 & 209836411 & 206124997 & 202471685 & 198875947 & 195337251 & 191855060\\
+\textcolor{teal}{205} & 188428832 & 185058021 & 181742079 & 178480453 & 175272587 & 172117924 & 167484457 & 161487465\\
+\textcolor{teal}{213} & 155693144 & 150096955 & 144694351 & 139480787 & 134451718 & 129602614 & 124928961 & 120426265\\
+\textcolor{teal}{221} & 116090062 & 111915917 & 107899429 & 104036239 & 100322028 & 96752523 & 93323500 & 90030784\\
+\textcolor{teal}{229} & 86870257 & 83837854 & 80929571 & 78141460 & 75469639 & 72910287 & 70459647 & 68114031\\
+\addlinespace[3pt]
+\textcolor{teal}{237} & 65869816 & 63723448 & 61671443 & 59710386 & 57836933 & 56047814 & 54339826 & 52709842\\
+\textcolor{teal}{245} & 51154807 & 49671738 & 48257725 & 46909932 & 45625593 & 44402019 & 43236590 & 42126758\\
+\textcolor{teal}{253} & 41070051 & 40064063 & 39106462 & 38194987 & 37327444 & 36501712 & 35715733 & 34967522\\
+\textcolor{teal}{261} & 34255157 & 33576785 & 32930615 & 32314921 & 31728042 & 31168376 & 30634385 & 30124589\\
+\textcolor{teal}{269} & 29637566 & 29171955 & 28726448 & 28299793 & 27890795 & 27498308 & 27121239 & 26758548\\
+\addlinespace[3pt]
+\textcolor{teal}{277} & 26409239 & 26072368 & 25747037 & 25432392 & 25127623 & 24831965 & 24544691 & 24265118\\
+\textcolor{teal}{285} & 23992598 & 23726525 & 23466325 & 23211463 & 22961434 & 22715770 & 22474032 & 22235810\\
+\textcolor{teal}{293} & 22000726 & 21768428 & 21538593 & 21310919 & 21085134 & 20860986 & 20638246 & 20416708\\
+\textcolor{teal}{301} & 20058794 & 19566380 & 19076333 & 18587592 & 18099443 & 17611480 & 17123554 & 16635738\\
+\textcolor{teal}{309} & 16148287 & 15661605 & 15176215 & 14692729 & 14211829 & 13734237 & 13260704 & 12791986\\
+\addlinespace[3pt]
+\textcolor{teal}{317} & 12328833 & 11871979 & 11422127 & 10979943 & 10546049 & 10121018 & 9705371 & 9299570\\
+\textcolor{teal}{325} & 8904025 & 8519083 & 8145036 & 7782121 & 7430517 & 7090352 & 6761702 & 6444598\\
+\textcolor{teal}{333} & 6139024 & 5844923 & 5562201 & 5290727 & 5030340 & 4780850 & 4542045 & 4313686\\
+\textcolor{teal}{341} & 4095519 & 3887274 & 3688667 & 3499403 & 3319179 & 3147689 & 2984618 & 2829655\\
+\textcolor{teal}{349} & 2682483 & 2542790 & 2410267 & 2284606 & 2165507 & 2052673 & 1945817 & 1844656\\
+\addlinespace[3pt]
+\textcolor{teal}{357} & 1748918 & 1658338 & 1572658 & 1491632 & 1415021 & 1342596 & 1274137 & 1209434\\
+\textcolor{teal}{365} & 1148285 & 1090498 & 1035890 & 984285 & 935517 & 889428 & 845868 & 804695\\
+\textcolor{teal}{373} & 765773 & 728975 & 694179 & 661271 & 630143 & 600693 & 572823 & 546444\\
+\textcolor{teal}{381} & 521468 & 497815 & 475409 & 454176 & 434050 & 414965 & 396862 & 379684\\
+\textcolor{teal}{389} & 363376 & 347890 &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{document}

@@ -1,0 +1,6 @@
+index s leaves min_width_numerator (/ 2^29)
+0 0.23304 4571 7168
+1 0.23367 1375 57344
+2 0.23436 1662 57344
+3 0.23493 1883 57344
+high-dimensional intervals verified, leaves 9491

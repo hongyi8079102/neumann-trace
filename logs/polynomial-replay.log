@@ -1,0 +1,94 @@
+python3 check/witness.py
+PASS. All 390 entries in Appendix A of the PDF agree with original/trial.txt.
+PASS. The Lean witness contains the same 390 integers in order.
+python3 -B check/finite_global.py
+PASS d=4, length=80, degree=271, j=0, pivot=0/10^8
+PASS d=5, length=85, degree=218, j=0, pivot=0/10^8
+PASS d=6, length=90, degree=291, j=0, pivot=0/10^8
+PASS d=7, length=95, degree=238, j=0, pivot=0/10^8
+PASS d=8, length=100, degree=311, j=0, pivot=0/10^8
+PASS d=9, length=105, degree=258, j=0, pivot=0/10^8
+PASS d=10, length=110, degree=331, j=0, pivot=0/10^8
+PASS d=11, length=115, degree=278, j=0, pivot=0/10^8
+PASS d=12, length=120, degree=351, j=0, pivot=0/10^8
+PASS d=13, length=125, degree=298, j=0, pivot=0/10^8
+PASS d=14, length=130, degree=371, j=0, pivot=0/10^8
+PASS d=15, length=135, degree=318, j=0, pivot=0/10^8
+PASS d=16, length=140, degree=391, j=0, pivot=0/10^8
+PASS d=17, length=145, degree=338, j=0, pivot=0/10^8
+PASS d=18, length=150, degree=411, j=0, pivot=0/10^8
+PASS d=19, length=155, degree=358, j=0, pivot=0/10^8
+PASS d=20, length=160, degree=431, j=0, pivot=0/10^8
+PASS d=21, length=165, degree=378, j=102, pivot=36716361/10^8
+PASS d=22, length=170, degree=451, j=119, pivot=35608176/10^8
+PASS d=23, length=175, degree=398, j=103, pivot=34591162/10^8
+PASS d=24, length=180, degree=471, j=119, pivot=33602709/10^8
+PASS d=25, length=185, degree=418, j=104, pivot=32752745/10^8
+PASS d=26, length=190, degree=491, j=119, pivot=31862880/10^8
+PASS d=27, length=195, degree=438, j=105, pivot=31147211/10^8
+PASS d=28, length=200, degree=511, j=119, pivot=30344093/10^8
+PASS d=29, length=205, degree=458, j=105, pivot=29678731/10^8
+PASS d=30, length=210, degree=531, j=120, pivot=29056519/10^8
+PASS d=31, length=215, degree=478, j=106, pivot=28441241/10^8
+PASS d=32, length=220, degree=551, j=121, pivot=27896409/10^8
+PASS d=33, length=225, degree=498, j=107, pivot=27129345/10^8
+PASS d=34, length=230, degree=571, j=121, pivot=26646517/10^8
+PASS d=35, length=235, degree=518, j=108, pivot=26164715/10^8
+PASS d=36, length=240, degree=591, j=121, pivot=25703974/10^8
+PASS d=37, length=245, degree=538, j=109, pivot=25292462/10^8
+PASS d=38, length=250, degree=611, j=122, pivot=24885601/10^8
+PASS d=39, length=255, degree=558, j=111, pivot=24520112/10^8
+PASS d=40, length=260, degree=631, j=123, pivot=24134234/10^8
+PASS d=41, length=265, degree=578, j=111, pivot=23777038/10^8
+python3 -B check/finite_cross.py
+PASS d=4: A, B, cap, error, M, F
+PASS d=5: A, B, cap, error, M, F
+PASS d=6: A, B, cap, error, M, F
+PASS d=7: A, B, cap, error, M, F
+PASS d=8: A, B, cap, error, M, F
+PASS d=9: A, B, cap, error, M, F
+PASS d=10: A, B, cap, error, M, F
+PASS d=11: A, B, cap, error, M, F
+PASS d=12: A, B, cap, error, M, F
+PASS d=13: A, B, cap, error, M, F
+PASS d=14: A, B, cap, error, M, F
+PASS d=15: A, B, cap, error, M, F
+PASS d=16: A, B, cap, error, M, F
+PASS d=17: A, B, cap, error, M, F
+PASS d=18: A, B, cap, error, M, F
+PASS d=19: A, B, cap, error, M, F
+PASS d=20: A, B, cap, error, M, F
+PASS d=21: A, B, cap, error, M, F
+PASS d=22: A, B, cap, error, M, F
+PASS d=23: A, B, cap, error, M, F
+PASS d=24: A, B, cap, error, M, F
+PASS d=25: A, B, cap, error, M, F
+PASS d=26: A, B, cap, error, M, F
+PASS d=27: A, B, cap, error, M, F
+PASS d=28: A, B, cap, error, M, F
+PASS d=29: A, B, cap, error, M, F
+PASS d=30: A, B, cap, error, M, F
+PASS d=31: A, B, cap, error, M, F
+PASS d=32: A, B, cap, error, M, F
+PASS d=33: A, B, cap, error, M, F
+PASS d=34: A, B, cap, error, M, F
+PASS d=35: A, B, cap, error, M, F
+PASS d=36: A, B, cap, error, M, F
+PASS d=37: A, B, cap, error, M, F
+PASS d=38: A, B, cap, error, M, F
+PASS d=39: A, B, cap, error, M, F
+PASS d=40: A, B, cap, error, M, F
+PASS d=41: A, B, cap, error, M, F
+python3 -B check/global_rows.py
+PASS s=23304/100000, 0 <= 1000z <= 5, five polynomial identities
+PASS s=23367/100000, 5 <= 1000z <= 13, five polynomial identities
+PASS s=23436/100000, 13 <= 1000z <= 21, five polynomial identities
+PASS s=23493/100000, 21 <= 1000z <= 24, five polynomial identities
+PASS 20 degree-160 identities, 40 square decompositions, 80 error slopes
+python3 -B check/global_cross.py
+PASS 100 power-basis identities in Q[u], including all four independent error terms
+python3 -B check/global_dual.py
+norm 12569843233249617 in units of 1e-16, rounded toward zero
+score 7324392244551186 in units of 1e-16, rounded toward zero
+residual squared 76937553 in units of 1e-16, rounded toward zero
+majorant 7325080125817125 in units of 1e-16, rounded toward zero

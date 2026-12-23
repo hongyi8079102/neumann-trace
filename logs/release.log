@@ -1,0 +1,2 @@
+PlaneWave.count_all : PlaneWave.CountingClaim depends on [propext, Quot.sound, Classical.choice]
+PlaneWave.trace_bounds : PlaneWave.TraceClaim depends on [propext, Quot.sound, Classical.choice]

@@ -1,0 +1,206 @@
+def PlaneWave.WeakGradient : {d : ℕ} →
+  (Ω : Set (PlaneWave.E d)) → ↥(PlaneWave.State Ω) → (Fin d → ↥(PlaneWave.State Ω)) → Prop :=
+fun {d} Ω u g =>
+  ∀ (φ : PlaneWave.E d → ℂ),
+    ContDiff ℝ (↑⊤) φ →
+      HasCompactSupport φ →
+        tsupport φ ⊆ Ω →
+          ∀ (j : Fin d),
+            ∫ (x : PlaneWave.E d) in Ω, ↑↑u x * PlaneWave.partialD φ x j = -∫ (x : PlaneWave.E d) in Ω, ↑↑(g j) x * φ x
+def PlaneWave.CompactH1 : {d : ℕ} → Set (PlaneWave.E d) → Prop :=
+fun {d} Ω =>
+  ∀ (M : ℝ), IsCompact (closure {u | ∃ g, PlaneWave.WeakGradient Ω u g ∧ ‖u‖ ^ 2 + PlaneWave.dirichlet g ≤ M})
+def PlaneWave.Admissible : {d : ℕ} → Set (PlaneWave.E d) → Prop :=
+fun {d} Ω => IsOpen Ω ∧ Ω.Nonempty ∧ Bornology.IsBounded Ω ∧ PlaneWave.CompactH1 Ω
+def PlaneWave.RayleighBound : {d : ℕ} → Set (PlaneWave.E d) → ℕ → ℝ → Prop :=
+fun {d} Ω n b =>
+  ∃ T G,
+    (∀ (z : PlaneWave.Coeff n), PlaneWave.WeakGradient Ω (T z) fun j => (G j) z) ∧
+      ∀ (z : PlaneWave.Coeff n), z ≠ 0 → T z ≠ 0 ∧ (PlaneWave.dirichlet fun j => (G j) z) ≤ b * ‖T z‖ ^ 2
+def PlaneWave.neumannLevel : {d : ℕ} → Set (PlaneWave.E d) → ℕ → ENNReal :=
+fun {d} Ω k => sInf {a | ∃ n b, k < n ∧ PlaneWave.RayleighBound Ω n b ∧ a = ENNReal.ofReal b}
+def PlaneWave.below : {d : ℕ} → Set (PlaneWave.E d) → ℝ → Set ℕ :=
+fun {d} Ω R => {k | PlaneWave.neumannLevel Ω k < ENNReal.ofReal (R ^ 2)}
+def PlaneWave.neumannCount : {d : ℕ} → Set (PlaneWave.E d) → ℝ → ℕ :=
+fun {d} Ω R => (PlaneWave.below Ω R).ncard
+def PlaneWave.CountingClaim : Prop :=
+∀ (d : ℕ),
+  2 ≤ d →
+    ∀ (Ω : Set (PlaneWave.E d)),
+      PlaneWave.Admissible Ω →
+        ∀ (R : ℝ), 0 < R → 3617 / 5000 * (PlaneWave.weyl Ω * R ^ d) < ↑(PlaneWave.neumannCount Ω R)
+def PlaneWave.HeatEstimate : {d : ℕ} → Set (PlaneWave.E d) → Prop :=
+fun {d} Ω => 8 / 9 * PlaneWave.heatMoment Ω 1 ^ 2 ≤ (1 - PlaneWave.heatMoment Ω 0) * PlaneWave.heatMoment Ω 2
+def PlaneWave.LensEstimate : ℕ → Prop :=
+fun d =>
+  ∀ (ξ : PlaneWave.E d),
+    ‖ξ‖ < 2 * PlaneWave.radius d →
+      PlaneWave.lensRatio PlaneWave.weight (PlaneWave.ballVol d) ξ < 5000 / 3617 * PlaneWave.envelope ξ
+def PlaneWave.traceLaw : {d : ℕ} → MeasureTheory.Measure (PlaneWave.E d) → Prop :=
+fun {d} η =>
+  MeasureTheory.IsFiniteMeasure η ∧
+    MeasureTheory.Integrable (fun p => ‖p‖ ^ 2) η ∧ 0 < ∫ (p : PlaneWave.E d), PlaneWave.deficit p ∂η
+def PlaneWave.traceRatio : {d : ℕ} → Set (PlaneWave.E d) → MeasureTheory.Measure (PlaneWave.E d) → ENNReal :=
+fun {d} Ω η =>
+  ENNReal.ofReal ((∫ (p : PlaneWave.E d), PlaneWave.deficit p ∂η) ^ 2) /
+    ENNReal.ofReal
+      (PlaneWave.weyl Ω *
+        ∫ (z : PlaneWave.E d × PlaneWave.E d),
+          Complex.normSq (PlaneWave.kernel (PlaneWave.spatial Ω) z.1 z.2) ∂η.prod η)
+def PlaneWave.bestRatio : {d : ℕ} → Set (PlaneWave.E d) → ENNReal :=
+fun {d} Ω => ⨆ η, ⨆ (_ : PlaneWave.traceLaw η), PlaneWave.traceRatio Ω η
+def PlaneWave.traceConstant : ENNReal :=
+⨅ d, ⨅ (_ : 2 ≤ d), ⨅ Ω, ⨅ (_ : PlaneWave.Admissible Ω), PlaneWave.bestRatio Ω
+def PlaneWave.TraceClaim : Prop :=
+3617 / 5000 ≤ PlaneWave.traceConstant ∧ PlaneWave.traceConstant < 3663 / 5000
+@PlaneWave.finite_below : ∀ {d : ℕ} {Ω : Set (PlaneWave.E d)} {R : ℝ},
+  PlaneWave.CompactH1 Ω → 0 < R → (PlaneWave.below Ω R).Finite
+@PlaneWave.below_iff : ∀ {d : ℕ} {Ω : Set (PlaneWave.E d)} {R : ℝ},
+  0 < R → ∀ (k : ℕ), k ∈ PlaneWave.below Ω R ↔ ∃ n b, k < n ∧ PlaneWave.RayleighBound Ω n b ∧ b < R ^ 2
+@PlaneWave.smooth_count : ∀ {d n : ℕ} {Ω : Set (PlaneWave.E d)} {R : ℝ},
+  PlaneWave.Admissible Ω →
+    0 < R →
+      0 < n →
+        ∀ (T : PlaneWave.Coeff n →ₗ[ℂ] PlaneWave.E d → ℂ),
+          (∀ (z : PlaneWave.Coeff n), ContDiff ℝ (↑⊤) (T z)) →
+            (∀ (z : PlaneWave.Coeff n), z ≠ 0 → 0 < PlaneWave.energyAt Ω R (T z)) → n ≤ PlaneWave.neumannCount Ω R
+@PlaneWave.small_count : ∀ {d : ℕ} {Ω : Set (PlaneWave.E d)} {R : ℝ},
+  PlaneWave.Admissible Ω →
+    0 < R →
+      PlaneWave.weyl Ω * R ^ d < 5000 / 3617 → 3617 / 5000 * (PlaneWave.weyl Ω * R ^ d) < ↑(PlaneWave.neumannCount Ω R)
+PlaneWave.counting_reduction : (∀ (d : ℕ),
+    2 ≤ d → ∀ (Ω : Set (PlaneWave.E d)), PlaneWave.Admissible Ω → ∀ (R : ℝ), 0 < R → PlaneWave.HeatEstimate (R • Ω)) →
+  (∀ (d : ℕ), 2 ≤ d → PlaneWave.LensEstimate d) → PlaneWave.CountingClaim
+@PlaneWave.full_trace : ∀ {d : ℕ} {Ω : Set (PlaneWave.E d)},
+  PlaneWave.Admissible Ω →
+    ∀ (η : MeasureTheory.Measure (PlaneWave.E d)),
+      PlaneWave.traceLaw η →
+        (∫ (p : PlaneWave.E d), PlaneWave.deficit p ∂η) ^ 2 ≤ ↑(PlaneWave.neumannCount Ω 1) * PlaneWave.squareMass Ω η
+@PlaneWave.best_le_count : ∀ {d : ℕ} {Ω : Set (PlaneWave.E d)},
+  PlaneWave.Admissible Ω → PlaneWave.bestRatio Ω ≤ ENNReal.ofReal (↑(PlaneWave.neumannCount Ω 1) / PlaneWave.weyl Ω)
+PlaneWave.trace_lower_of_estimates : (∀ (d : ℕ),
+    2 ≤ d → ∀ (Ω : Set (PlaneWave.E d)), PlaneWave.Admissible Ω → PlaneWave.HeatEstimate Ω) →
+  (∀ (d : ℕ), 2 ≤ d → PlaneWave.LensEstimate d) → 3617 / 5000 ≤ PlaneWave.traceConstant
+@PlaneWave.spline_closed : ∀ {l u r : ℝ},
+  l ∈ Set.Icc 0 1 →
+    u ∈ Set.Icc 0 1 →
+      r ∈ Set.Icc 0 1 → PlaneWave.cost l u r ≤ (r + l - 2 * u) ^ 2 - PlaneWave.edge u r + PlaneWave.edge l u
+@PlaneWave.residual_fatou : ∀ {d : ℕ} {f : PlaneWave.E d → ℝ},
+  PlaneWave.Profile f →
+    Differentiable ℝ f →
+      ∀ (lam b L : ℝ),
+        (∀ (t : ℝ), MeasureTheory.Integrable (fun z => PlaneWave.integrated f b t (t • z)) (PlaneWave.noise d lam 1)) →
+          Filter.Tendsto
+              (fun n =>
+                ∫ (z : PlaneWave.E d),
+                  PlaneWave.integrated f b (PlaneWave.width n) (PlaneWave.width n • z) ∂PlaneWave.noise d lam 1)
+              Filter.atTop (nhds L) →
+            6 * b ^ 2 * PlaneWave.deficitMass f ≤ L
+@PlaneWave.heat_moment_bound : ∀ {d : ℕ} {Ω : Set (PlaneWave.E d)},
+  IsOpen Ω →
+    Ω.Nonempty →
+      Bornology.IsBounded Ω →
+        ∀ {lam a : ℝ},
+          0 < lam →
+            0 < a →
+              8 / 9 * PlaneWave.moment Ω lam a 1 ^ 2 ≤ (1 - PlaneWave.moment Ω lam a 0) * PlaneWave.moment Ω lam a 2
+@PlaneWave.heat_estimate : ∀ {d : ℕ} {Ω : Set (PlaneWave.E d)},
+  2 ≤ d → IsOpen Ω → Ω.Nonempty → Bornology.IsBounded Ω → PlaneWave.HeatEstimate Ω
+@PlaneWave.count_of_lens : ∀ {d : ℕ} {Ω : Set (PlaneWave.E d)},
+  2 ≤ d →
+    PlaneWave.Admissible Ω →
+      ∀ {R : ℝ},
+        0 < R → PlaneWave.LensEstimate d → 3617 / 5000 * (PlaneWave.weyl Ω * R ^ d) < ↑(PlaneWave.neumannCount Ω R)
+PlaneWave.counting_of_lenses : (∀ (d : ℕ), 2 ≤ d → PlaneWave.LensEstimate d) → PlaneWave.CountingClaim
+PlaneWave.trace_lower_of_lenses : (∀ (d : ℕ), 2 ≤ d → PlaneWave.LensEstimate d) → 3617 / 5000 ≤ PlaneWave.traceConstant
+@PlaneWave.lens_radial : ∀ {d : ℕ} [inst : NeZero d] (ξ : PlaneWave.E d),
+  PlaneWave.lensRatio PlaneWave.weight (PlaneWave.ballVol d) ξ =
+    PlaneWave.scalarLens d (PlaneWave.radial (PlaneWave.frequencyScale d) ξ)
+@PlaneWave.lens_tail : ∀ {d : ℕ},
+  2 ≤ d →
+    ∀ (ξ : PlaneWave.E d),
+      49 ≤ PlaneWave.radial (PlaneWave.frequencyScale d) ξ →
+        PlaneWave.lensRatio PlaneWave.weight (PlaneWave.ballVol d) ξ < 5000 / 3617 * PlaneWave.envelope ξ
+@PlaneWave.finite_endpoint : ∀ {d : ℕ} [inst : NeZero d],
+  d ≤ 41 →
+    ∀ {y : ℝ},
+      0 ≤ y →
+        ∀ {n : ℕ},
+          0 < PlaneWave.lowerSum d n →
+            ∀ (m : ℕ),
+              PlaneWave.scalarLens d y ≤
+                PlaneWave.upperSum d y m / (PlaneWave.radius d ^ d * PlaneWave.lowerSum d n ^ 2)
+@PlaneWave.finite_cover : ∀ {d : ℕ} [inst : NeZero d],
+  d ≤ 41 →
+    ∀ {y v h : ℝ},
+      0 ≤ y →
+        y ≤ v →
+          v ≤ y + h →
+            Real.exp (PlaneWave.tau d * v) * PlaneWave.scalarLens d v ≤
+              Real.exp (PlaneWave.tau d * y) * PlaneWave.scalarLens d y *
+                  Real.exp ((PlaneWave.tau d + PlaneWave.decay d) * h) *
+                (1 + h / (2 * (PlaneWave.offset d + y))) ^ 2
+PlaneWave.polar_cap : ∀ (m : ℕ) [NeZero m] {y : ℝ},
+  0 ≤ y →
+    ∀ (j : ℕ),
+      PlaneWave.capMoment (m + 1) y j =
+        PlaneWave.axialIntegral m (PlaneWave.axialPower (m + 1) y j) / PlaneWave.ballVol (m + 1)
+PlaneWave.polar_lens : ∀ (m : ℕ) [NeZero m] {y : ℝ},
+  0 ≤ y →
+    PlaneWave.scalarLens (m + 1) y =
+      PlaneWave.ballVol (m + 1) * PlaneWave.axialIntegral m (PlaneWave.axialKernel (m + 1) y) /
+        (PlaneWave.radius (m + 1) ^ (m + 1) * PlaneWave.unitMass (m + 1) ^ 2)
+PlaneWave.cap_one_dimensional : ∀ (m : ℕ) [NeZero m] {y : ℝ},
+  0 ≤ y →
+    ∀ (j : ℕ),
+      PlaneWave.capMoment (m + 1) y j =
+        (∫ (a : ℝ),
+            ↑m * PlaneWave.ballVol m *
+              PlaneWave.capSection m (PlaneWave.axialDepth (m + 1) y (a ^ 2)) |PlaneWave.axialTilt (m + 1) y a|
+                (↑(m + 1) / 2) j) /
+          PlaneWave.ballVol (m + 1)
+PlaneWave.lower_bounds_of_checks : PlaneWave.finiteChecks →
+  PlaneWave.highChecks → PlaneWave.CountingClaim ∧ 3617 / 5000 ≤ PlaneWave.traceConstant
+@PlaneWave.cap_moment_value : ∀ {y : ℝ} {d : ℕ} [inst : NeZero d],
+  2 ≤ d → 0 ≤ y → y ≤ ↑d → ∀ (j : ℕ), PlaneWave.capMoment d y j = PlaneWave.momentValue d y j
+@PlaneWave.lower_positive : ∀ {d : ℕ} [NeZero d], 2 ≤ d → d ≤ 41 → 0 < PlaneWave.lowerSum d (d + 35)
+@PlaneWave.endpoint_exact : ∀ {d : ℕ} [inst : NeZero d],
+  2 ≤ d →
+    ∀ {y : ℝ},
+      0 ≤ y →
+        y ≤ ↑d →
+          Real.exp (PlaneWave.tau d * y) *
+              (PlaneWave.upperSum d y (d + 27) / (PlaneWave.radius d ^ d * PlaneWave.lowerSum d (d + 35) ^ 2)) =
+            PlaneWave.endpointValue d y
+PlaneWave.lower_bounds_of_scalar_checks : PlaneWave.scalarChecks →
+  PlaneWave.highChecks → PlaneWave.CountingClaim ∧ 3617 / 5000 ≤ PlaneWave.traceConstant
+@PlaneWave.replay_sound : ∀ {d k n i j : ℕ} {g : PlaneWave.MassHints} {t : PlaneWave.Mesh},
+  d ≤ 41 →
+    0 < n → PlaneWave.replayG d k g n i j t = true → PlaneWave.Covered (PlaneWave.scalarTest d) (↑i / ↑n) (↑j / ↑n)
+PlaneWave.dimension_2 : PlaneWave.Covered (PlaneWave.scalarTest 2) 0 2
+PlaneWave.planar_count : ∀ (Ω : Set (PlaneWave.E 2)),
+  PlaneWave.Admissible Ω → ∀ (R : ℝ), 0 < R → 3617 / 5000 * (PlaneWave.weyl Ω * R ^ 2) < ↑(PlaneWave.neumannCount Ω R)
+PlaneWave.planar_trace : ∀ (Ω : Set (PlaneWave.E 2)), PlaneWave.Admissible Ω → 3617 / 5000 < PlaneWave.bestRatio Ω
+PlaneWave.lower_bounds_above_two : (∀ (d : ℕ), 3 ≤ d → d ≤ 41 → PlaneWave.Covered (PlaneWave.scalarTest d) 0 ↑d) →
+  PlaneWave.highChecks → PlaneWave.CountingClaim ∧ 3617 / 5000 ≤ PlaneWave.traceConstant
+@PlaneWave.high_mass : ∀ {d : ℕ} [NeZero d],
+  42 ≤ d →
+    0 < (1 + 308 / 1000 * (1 / ↑d)) * Mass.M (PlaneWave.offset d) ∧
+      (1 + 308 / 1000 * (1 / ↑d)) * Mass.M (PlaneWave.offset d) ≤ PlaneWave.unitMass d / PlaneWave.ballVol d
+@PlaneWave.cap_ratio_bound : ∀ {d : ℕ} [NeZero d],
+  2 ≤ d → PlaneWave.capRatio d ≤ √(2 / Real.pi) * PlaneWave.wallisFactor ↑d
+@PlaneWave.high_polar : ∀ {d : ℕ} [inst : NeZero d],
+  42 ≤ d →
+    ∀ {y : ℝ},
+      0 ≤ y →
+        PlaneWave.scalarLens d y = PlaneWave.sectionFactor d * ∫ (v : ℝ) in Set.Ioi 0, PlaneWave.sectionLine d (√y) v
+@PlaneWave.section_estimate : ∀ {d : ℕ},
+  42 ≤ d →
+    ∀ {q : ℝ},
+      0 ≤ q →
+        PlaneWave.bandReserve (1 / ↑d) * PlaneWave.sectionFactor d * PlaneWave.sectionDensity d q ≤
+          PlaneWave.gaussianFactor (PlaneWave.offset d) * Real.exp (-(q / 2)) * min 1 (PlaneWave.densityPoly (1 / ↑d) q)
+PlaneWave.gaussian_value : ∀ (s : ℝ) {u : ℝ}, 0 ≤ u → PlaneWave.gaussianMoment s u = PlaneWave.gaussianValue s u
+PlaneWave.high_of_bands : PlaneWave.fourBands → PlaneWave.highChecks
+PlaneWave.lower_bounds_of_scalar_bands : (∀ (d : ℕ), 3 ≤ d → d ≤ 41 → PlaneWave.Covered (PlaneWave.scalarTest d) 0 ↑d) →
+  PlaneWave.scalarBands → PlaneWave.CountingClaim ∧ 3617 / 5000 ≤ PlaneWave.traceConstant

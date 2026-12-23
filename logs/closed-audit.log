@@ -1,0 +1,16 @@
+PlaneWave.global_done : PlaneWave.globalIdentities
+@PlaneWave.count_high : ∀ {d : ℕ},
+  42 ≤ d →
+    ∀ {Ω : Set (PlaneWave.E d)},
+      PlaneWave.Admissible Ω →
+        ∀ {R : ℝ}, 0 < R → 3617 / 5000 * (PlaneWave.weyl Ω * R ^ d) < ↑(PlaneWave.neumannCount Ω R)
+@PlaneWave.trace_high : ∀ {d : ℕ},
+  42 ≤ d → ∀ {Ω : Set (PlaneWave.E d)}, PlaneWave.Admissible Ω → 3617 / 5000 < PlaneWave.bestRatio Ω
+PlaneWave.global_done uses all 20 identities. No grid certificates. Axioms: [propext, Quot.sound, Classical.choice]
+PlaneWave.count_high uses all 20 identities. No grid certificates. Axioms: [propext, Quot.sound, Classical.choice]
+PlaneWave.trace_high uses all 20 identities. No grid certificates. Axioms: [propext, Quot.sound, Classical.choice]
+PlaneWave.middle_done uses polynomial proofs for 4 through 41. Axioms: [propext, Quot.sound, Classical.choice]
+PlaneWave.count_all uses polynomial proofs for 2 through 41. Axioms: [propext, Quot.sound, Classical.choice]
+PlaneWave.trace_all uses polynomial proofs for 2 through 41. Axioms: [propext, Quot.sound, Classical.choice]
+PlaneWave.trace_lower uses polynomial proofs for 2 through 41. Axioms: [propext, Quot.sound, Classical.choice]
+No legacy interval certificates loaded.

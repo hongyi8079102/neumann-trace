@@ -1,0 +1,3 @@
+trace_bounds uses the radial limit, stripe construction, polynomial action and all three moment tests.
+No dependence on the step witness, witnessBound or trace_of_witness.
+Axioms: [propext, Quot.sound, Classical.choice]

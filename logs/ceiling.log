@@ -1,0 +1,4 @@
+lower bound for coercivity [0.33164544721472194802739252152019 +/- 4.02e-33]
+dual bound on [0,16] [0.732552375309741666773506151301 +/- 4.80e-31]
+including tail [0.732552609758022331896661388333 +/- 6.37e-31]
+verified 390 subintervals and three nonzero harmonics
